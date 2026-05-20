@@ -4,7 +4,6 @@ import HeroSection from "../components/HeroSection";
 function HomePage(){
     return(
         <>
-        <Navbar/>
         <HeroSection/>
         </>
     );
