@@ -1,5 +1,11 @@
+import HomePage from "./pages/HomePage";
 
-function App(){
-return <h1 className="text-red-500 text-5xl">Hello</h1>
+function App() {
+  return (
+    <div className="bg-black min-h-screen text-white">
+      <HomePage />
+    </div>
+  );
 }
-export default App
+
+export default App;
