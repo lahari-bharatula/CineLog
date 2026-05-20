@@ -10,7 +10,7 @@ function HeroSection() {
       <p className="text-zinc-400 mt-6 text-lg max-w-2xl">
         A social platform for movie lovers inspired by Letterboxd.
       </p>
-
+    
       <button className="mt-10 bg-green-500 hover:bg-green-400 transition px-6 py-3 rounded-full text-black font-semibold">
         Get Started
       </button>
