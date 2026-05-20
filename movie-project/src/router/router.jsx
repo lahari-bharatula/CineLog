@@ -4,6 +4,7 @@ import ListsPage from "../pages/ListsPage";
 import MembersPage from "../pages/MembersPage";
 import HomePage from "../pages/HomePage";
 import MainLayout from "../layouts/MainLayout";
+import MoviePage from "../pages/MoviePage";
 
 const router=createBrowserRouter([
     {
@@ -25,6 +26,10 @@ const router=createBrowserRouter([
             {
                 path:'/members',
                 element:<MembersPage />,
+            },
+            {
+                path:"movie/:id",
+                element: <MoviePage />,
             },
         ],
     },   
