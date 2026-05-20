@@ -9,6 +9,9 @@ function Navbar() {
       </h1>
       </Link>
 
+        <Link to ="/explore">
+        <h2 className="text-2xl font-semibold">Explore</h2>
+        </Link>
       <div className="flex gap-6 text-sm">
         <Link to="/watchlist">WatchList</Link>
         <Link to="/lists">Lists</Link>
