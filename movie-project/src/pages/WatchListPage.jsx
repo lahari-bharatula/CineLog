@@ -1,8 +1,8 @@
-function FilmsPage(){
+function WatchListPage(){
     return(
          <div className="bg-black min-h-screen text-white p-10 text-4xl">
-      Films Page
+      WatchList Page
     </div>
     );
 }
-export default FilmsPage;
+export default WatchListPage;

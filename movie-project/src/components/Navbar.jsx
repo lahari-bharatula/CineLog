@@ -10,9 +10,9 @@ function Navbar() {
       </Link>
 
       <div className="flex gap-6 text-sm">
-        <Link to="/films">Films</Link>
+        <Link to="/watchlist">WatchList</Link>
         <Link to="/lists">Lists</Link>
-        <Link to ="/members">Members</Link>
+        <Link to ="/watched">Watched</Link>
         <button>Login</button>
       </div>
     </nav>

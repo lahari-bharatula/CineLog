@@ -1,9 +1,9 @@
-function MembersPage() {
+function Watched() {
   return (
     <div className="text-white p-10 text-4xl">
-      Members Page
+      Watched movies Page
     </div>
   );
 }
 
-export default MembersPage;
+export default Watched;

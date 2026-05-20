@@ -1,10 +1,11 @@
 import {createBrowserRouter} from 'react-router-dom'
-import FilmsPage from "../pages/FilmsPage";
+import WatchListPage from "../pages/WatchListPage";
 import ListsPage from "../pages/ListsPage";
-import MembersPage from "../pages/MembersPage";
+import Watched from "../pages/Watched";
 import HomePage from "../pages/HomePage";
 import MainLayout from "../layouts/MainLayout";
 import MoviePage from "../pages/MoviePage";
+import ExplorePage from "../pages/ExplorePage";
 
 const router=createBrowserRouter([
     {
@@ -16,20 +17,25 @@ const router=createBrowserRouter([
                 element:<HomePage />,
             },
             {
-                path:'/films',
-                element:<FilmsPage />,
+                path: "watchlist",
+                element: <WatchListPage />,
             },
             {
                 path:'/lists',
                 element: <ListsPage />,
             },
             {
-                path:'/members',
-                element:<MembersPage />,
+                path:'/watched',
+                element:<Watched />,
             },
             {
                 path:"movie/:id",
                 element: <MoviePage />,
+            },
+            {
+                path:"/explore",
+                element: <ExplorePage />,
+
             },
         ],
     },   
