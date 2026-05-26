@@ -16,18 +16,25 @@ model User {
 
   createdAt DateTime @default(now())
 
-  watchlist Watchlist[]
+  movies UserMovie[]  
 }
 
-model Watchlist {
-  id        String @id @default(cuid())
+model UserMovie {
+  id          String   @id @default(cuid())
 
-  movieId   Int
-  poster    String?
-  title     String
+  movieId     Int
+  title       String
+  poster      String?
 
-  createdAt DateTime @default(now())
+  status      MovieStatus
 
-  userId    String
-  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  userId      String
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum MovieStatus {
+  WATCHLIST
+  WATCHED
 }
