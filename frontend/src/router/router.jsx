@@ -6,6 +6,8 @@ import HomePage from "../pages/HomePage";
 import MainLayout from "../layouts/MainLayout";
 import MoviePage from "../pages/MoviePage";
 import ExplorePage from "../pages/ExplorePage";
+import LoginPage from "../pages/LoginPage";
+
 
 const router=createBrowserRouter([
     {
@@ -37,6 +39,11 @@ const router=createBrowserRouter([
                 element: <ExplorePage />,
 
             },
+            {
+                path: "login",
+                element: <LoginPage />
+            },
+            
         ],
     },   
 
