@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { Link, useNavigate }  from "react-router-dom";
 
 import api from "../services/api";
 
 import useAuthStore from "../store/authStore";
 
 function LoginPage() {
+    const navigate=useNavigate();
 
     const [email, setEmail] = useState("");
 
@@ -28,7 +30,7 @@ function LoginPage() {
                 response.data.token
             );
 
-            alert("Login successful");
+            navigate("/");
 
         } catch (error) {
 
@@ -73,6 +75,19 @@ function LoginPage() {
                 >
                     Login
                 </button>
+                <p className="text-sm text-center">
+
+                    Don't have an account?
+
+                    <Link
+                        to="/register"
+                        className="ml-1 text-green-400"
+                    >
+                        Register
+                    </Link>
+
+                </p>
+                <p>forgot password?</p>
 
             </form>
 
