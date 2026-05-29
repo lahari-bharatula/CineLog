@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 function HeroSection() {
   return (
     <section className="flex flex-col items-center justify-center text-center py-32 px-6">
@@ -11,9 +12,9 @@ function HeroSection() {
         A social platform for movie lovers inspired by Letterboxd.
       </p>
     
-      <button className="mt-10 bg-green-500 hover:bg-green-400 transition px-6 py-3 rounded-full text-black font-semibold">
+      <Link to ="/register" className="mt-10 bg-green-500 hover:bg-green-400 transition px-6 py-3 rounded-full text-black font-semibold">
         Get Started
-      </button>
+      </Link>
     </section>
   );
 }
