@@ -1,7 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation} from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 
 function Navbar() {
+  const location=useLocation();
+  if (
+      location.pathname === "/login" ||
+      location.pathname === "/register"
+  ) {
+      return null;
+  }
   return (
     <nav className="flex items-center justify-between px-8 py-4 border-b border-zinc-800">
 

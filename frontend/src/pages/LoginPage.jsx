@@ -71,7 +71,7 @@ function LoginPage() {
 
                 <button
                     type="submit"
-                    className="bg-green-500 text-black py-3 rounded font-semibold"
+                    className="cursor-pointer bg-green-500 text-black py-3 rounded font-semibold"
                 >
                     Login
                 </button>
