@@ -1,5 +1,6 @@
-import { Link, useLocation} from "react-router-dom";
+import { Link, useLocation, useNavigate} from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
+import useAuthStore from "../store/authStore";
 
 function Navbar() {
   const location=useLocation();
@@ -8,7 +9,22 @@ function Navbar() {
       location.pathname === "/register"
   ) {
       return null;
-  }
+    }
+    const user = useAuthStore(
+      (state) => state.user
+    );
+
+    const logout = useAuthStore(
+        (state) => state.logout
+    );
+
+    const navigate = useNavigate();
+    function handleLogout() {
+
+    logout();
+
+    navigate("/");
+    }
   return (
     <nav className="flex items-center justify-between px-8 py-4 border-b border-zinc-800">
 
@@ -76,20 +92,51 @@ function Navbar() {
         >
           Watched
         </Link>
+        {
+          user && (
 
-        <Link to ="/login"
-          className="
-            border border-zinc-700
-            px-4 py-2
-            rounded-full
-            hover:bg-green-400
-            hover:text-black
-            transition
-            duration-300
-          "
-        >
-          Login
-        </Link>
+              <span className="text-zinc-400">
+                  {user.username}
+              </span>
+
+          )
+        }
+
+       {
+        user ? (
+
+            <button
+                onClick={handleLogout}
+                className="
+                    border border-zinc-700
+                    px-4 py-2
+                    rounded-full
+                    hover:bg-red-500
+                    hover:text-white
+                    transition
+                "
+                >
+                Logout
+            </button>
+
+          ) : (
+
+            <Link
+                to="/login"
+                className="
+                    border border-zinc-700
+                    px-4 py-2
+                    rounded-full
+                    hover:bg-green-400
+                    hover:text-black
+                    transition
+                "
+            >
+                Login
+            </Link>
+
+            )
+        }
 
       </div>
     </nav>

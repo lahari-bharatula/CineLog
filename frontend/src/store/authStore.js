@@ -31,6 +31,7 @@ const useAuthStore = create((set) => ({
     logout: () => {
 
         localStorage.removeItem("token");
+        localStorage.removeItem("user");
 
         set({
             user: null,
