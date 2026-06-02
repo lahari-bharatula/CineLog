@@ -49,11 +49,11 @@ Users can search for movies, maintain personalized watchlists, track watched fil
 ## Architecture
 
 Frontend (React)
-↓
+->
 Backend API (Express)
-↓
+->
 Prisma ORM
-↓
+->
 PostgreSQL Database (Neon)
 
 ## Database Design
