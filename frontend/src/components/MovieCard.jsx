@@ -15,10 +15,13 @@ function MovieCard({movie}){
             });
 
             alert("Added to watchlist!");
+            console.log("added");
 
         } catch(error) {
 
-            console.log(error);
+            console.log(error.response?.data);
+            alert(
+                error.response?.data?.message)
         }
     }
     async function markWatched() {
@@ -35,8 +38,12 @@ function MovieCard({movie}){
 
         } catch(error) {
 
-            console.log(error);
-        }
+            console.log(error.response?.data);
+        
+         alert(
+        error.response?.data?.message
+        );
+    }
     }
     return(
         <div className="w-48">
@@ -58,7 +65,7 @@ function MovieCard({movie}){
 
         <div className="flex gap-2 mt-2">
 
-            <button
+            <button onClick={addToWatchlist}
                 className="
                     flex-1
                     bg-zinc-900
@@ -79,7 +86,7 @@ function MovieCard({movie}){
              + Watchlist
             </button>
 
-            <button
+            <button onClick={markWatched}
             className="
                 flex-1
                 bg-zinc-900
