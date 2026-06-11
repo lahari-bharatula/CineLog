@@ -4,13 +4,11 @@ import api from "../services/api";
 
 import MovieCard from "../components/MovieCard";
 
+
 function WatchlistPage() {
 
     const [movies, setMovies] = useState([]);
-
-    useEffect(() => {
-
-        async function fetchWatchlist() {
+            async function fetchWatchlist() {
 
             try {
 
@@ -26,6 +24,10 @@ function WatchlistPage() {
                 console.log(error);
             }
         }
+
+
+    useEffect(() => {
+
 
         fetchWatchlist();
 
@@ -46,6 +48,8 @@ function WatchlistPage() {
 
                         <MovieCard
                             key={movie.id}
+                            status="WATCHLIST"
+                            onStatusChange={fetchWatchlist}
                             movie={{
                                 id: movie.movieId,
                                 title: movie.title,

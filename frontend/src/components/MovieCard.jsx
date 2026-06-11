@@ -1,7 +1,7 @@
 import {Link} from "react-router-dom";
 import api from "../services/api";
 import useAuthStore from "../store/authStore";
-function MovieCard({movie}){
+function MovieCard({movie, onStatusChange,status}){
     const imageUrl= `https://image.tmdb.org/t/p/w500/${movie.poster_path}`;
     const {user} = useAuthStore();
     async function addToWatchlist() {
@@ -15,7 +15,7 @@ function MovieCard({movie}){
             });
 
             alert("Added to watchlist!");
-            console.log("added");
+            onStatusChange?.();
 
         } catch(error) {
 
@@ -31,10 +31,11 @@ function MovieCard({movie}){
             await api.post("/movies/watched", {
                 movieId: movie.id,
                 title: movie.title,
-                poster: movie.poster_path
+                poster: movie.poster_path,
             });
+            onStatusChange?.();
 
-            alert("Marked as watched!");
+            
 
         } catch(error) {
 
@@ -65,49 +66,57 @@ function MovieCard({movie}){
 
         <div className="flex gap-2 mt-2">
 
-            <button onClick={addToWatchlist}
-                className="
-                    flex-1
-                    bg-zinc-900
-                    border
-                    border-zinc-700
+    <button
+        onClick={addToWatchlist}
+        disabled={status === "WATCHLIST"}
+        className={`
+            flex-1
+            rounded-md
+            py-1
+            border
+            text-xs
+            transition-all
 
-                    text-zinc-300
+            ${
+                status === "WATCHLIST"
+                ? "bg-green-500 text-black border-green-500 cursor-not-allowed"
+                : "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400"
+            }
+        `}
+    >
+        {
+            status === "WATCHLIST"
+            ? "✓ Saved"
+            : "+ Watchlist"
+        }
+    </button>
 
-                    rounded-md
-                    py-1
+    <button
+        onClick={markWatched}
+        disabled={status === "WATCHED"}
+        className={`
+            flex-1
+            rounded-md
+            py-1
+            border
+            text-xs
+            transition-all
 
-                    hover:border-green-500
-                    hover:text-green-400
+            ${
+                status === "WATCHED"
+                ? "bg-green-500 text-black border-green-500 cursor-not-allowed"
+                : "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400"
+            }
+        `}
+    >
+        {
+            status === "WATCHED"
+            ? "✓ Watched"
+            : "Watched"
+        }
+    </button>
 
-                    transition-all
-                "
-            >
-             + Watchlist
-            </button>
-
-            <button onClick={markWatched}
-            className="
-                flex-1
-                bg-zinc-900
-                border
-                border-zinc-700
-
-                text-zinc-300
-
-                rounded-md
-                py-1
-
-                hover:border-green-500
-                hover:text-green-400
-
-                transition-all
-            "
-        >
-                ✓ Watched
-            </button>
-
-        </div>
+</div>
 
     )
 }

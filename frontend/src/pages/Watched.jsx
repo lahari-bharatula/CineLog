@@ -4,13 +4,10 @@ import api from "../services/api";
 
 import MovieCard from "../components/MovieCard";
 
-function WatchlistPage() {
+function WatchedPage() {
 
     const [movies, setMovies] = useState([]);
-
-    useEffect(() => {
-
-        async function fetchWatchlist() {
+     async function fetchWatchedlist() {
 
             try {
 
@@ -27,7 +24,8 @@ function WatchlistPage() {
             }
         }
 
-        fetchWatchlist();
+    useEffect(() => {
+        fetchWatchedlist();
 
     }, []);
 
@@ -36,7 +34,7 @@ function WatchlistPage() {
         <div className="p-8">
 
             <h1 className="text-3xl font-bold mb-6">
-                Watchlist
+                Movies you already watched
             </h1>
 
             <div className="flex flex-wrap gap-6">
@@ -46,6 +44,8 @@ function WatchlistPage() {
 
                         <MovieCard
                             key={movie.id}
+                            status="WATCHED"
+                            onStatusChange={fetchWatchedlist}
                             movie={{
                                 id: movie.movieId,
                                 title: movie.title,
@@ -62,4 +62,4 @@ function WatchlistPage() {
     );
 }
 
-export default WatchlistPage;
+export default WatchedPage;
