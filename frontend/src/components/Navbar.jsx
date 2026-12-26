@@ -4,27 +4,28 @@ import useAuthStore from "../store/authStore";
 
 function Navbar() {
   const location=useLocation();
+  const user = useAuthStore(
+    (state) => state.user
+  );
+
+  const logout = useAuthStore(
+      (state) => state.logout
+  );
+
+  const navigate = useNavigate();
+
   if (
       location.pathname === "/login" ||
       location.pathname === "/register"
   ) {
       return null;
-    }
-    const user = useAuthStore(
-      (state) => state.user
-    );
+  }
 
-    const logout = useAuthStore(
-        (state) => state.logout
-    );
-
-    const navigate = useNavigate();
-    function handleLogout() {
-
+  function handleLogout() {
     logout();
-
     navigate("/");
-    }
+  }
+
   return (
     <nav className="flex items-center justify-between px-8 py-4 border-b border-zinc-800">
 

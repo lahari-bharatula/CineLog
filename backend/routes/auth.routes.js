@@ -3,10 +3,12 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 import prisma from "../lib/prisma.js";
+import { registerSchema, loginSchema } from "../validation/schemas.js";
+import { validate } from "../middleware/validate.js";
 
 const router = express.Router();
 
-router.post("/register", async (req, res) => {
+router.post("/register", validate(registerSchema), async (req, res) => {
 
     try {
 
@@ -39,7 +41,11 @@ router.post("/register", async (req, res) => {
 
         res.status(201).json({
             message: "User created",
-            user
+            user: {
+                id: user.id,
+                email: user.email,
+                username: user.username
+            }
         });
 
     } catch (error) {
@@ -52,7 +58,7 @@ router.post("/register", async (req, res) => {
     }
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", validate(loginSchema), async (req, res) => {
 
     try {
 

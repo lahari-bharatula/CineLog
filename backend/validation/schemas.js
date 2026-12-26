@@ -1,0 +1,40 @@
+import { z } from "zod";
+
+export const registerSchema = z.object({
+    email: z.string().email("Invalid email format"),
+    username: z.string()
+        .min(3, "Username must be at least 3 characters")
+        .max(30, "Username must be at most 30 characters")
+        .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
+    password: z.string()
+        .min(6, "Password must be at least 6 characters")
+        .max(128, "Password must be at most 128 characters")
+});
+
+export const loginSchema = z.object({
+    email: z.string().email("Invalid email format"),
+    password: z.string().min(1, "Password is required")
+});
+
+export const movieActionSchema = z.object({
+    movieId: z.number().int().positive("movieId must be a positive integer"),
+    title: z.string().min(1, "Title is required"),
+    poster: z.string().nullable().optional()
+});
+
+export const movieIdParamSchema = z.object({
+    movieId: z.string().regex(/^\d+$/, "movieId must be a number").transform(Number)
+});
+
+const VALID_RATINGS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+
+export const ratingSchema = z.object({
+    rating: z.number()
+        .min(0.5, "Rating must be at least 0.5")
+        .max(5, "Rating must be at most 5.0")
+        .refine(
+            (val) => VALID_RATINGS.includes(val),
+            "Rating must be in increments of 0.5"
+        )
+        .nullable()
+});

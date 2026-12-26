@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import tmdb from "../services/tmdb";
 
@@ -12,8 +12,32 @@ function ExplorePage() {
     const [topRated, setTopRated] = useState([]);
 
     const [searchQuery, setSearchQuery] = useState("");
+    const [debouncedQuery, setDebouncedQuery] = useState("");
 
     const [searchResults, setSearchResults] = useState([]);
+
+    const debounceTimer = useRef(null);
+
+    function handleSearchChange(e) {
+        const value = e.target.value;
+        setSearchQuery(value);
+
+        if (debounceTimer.current) {
+            clearTimeout(debounceTimer.current);
+        }
+
+        debounceTimer.current = setTimeout(() => {
+            setDebouncedQuery(value);
+        }, 300);
+    }
+
+    useEffect(() => {
+        return () => {
+            if (debounceTimer.current) {
+                clearTimeout(debounceTimer.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
 
@@ -51,7 +75,7 @@ function ExplorePage() {
 
         async function searchMovies() {
 
-            if (searchQuery.trim() === "") {
+            if (debouncedQuery.trim() === "") {
 
                 setSearchResults([]);
 
@@ -61,7 +85,7 @@ function ExplorePage() {
             try {
 
                 const response = await tmdb.get(
-                    `/search/movie?query=${searchQuery}`
+                    `/search/movie?query=${encodeURIComponent(debouncedQuery)}`
                 );
 
                 setSearchResults(response.data.results);
@@ -75,14 +99,14 @@ function ExplorePage() {
 
         searchMovies();
 
-    }, [searchQuery]);
+    }, [debouncedQuery]);
 
     return (
         <div className="px-8 py-10 text-white">
 
             <SearchBar
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={handleSearchChange}
             />
 
             {searchResults.length > 0 ? (

@@ -3,13 +3,15 @@ import express from "express";
 import prisma from "../lib/prisma.js";
 
 import authenticateUser from "../middleware/auth.middleware.js";
+import { movieActionSchema, movieIdParamSchema, ratingSchema } from "../validation/schemas.js";
+import { validate } from "../middleware/validate.js";
 
 const router = express.Router();
 
 
 // ADD TO WATCHLIST
 
-router.post("/watchlist", authenticateUser, async (req, res) => {
+router.post("/watchlist", authenticateUser, validate(movieActionSchema), async (req, res) => {
 
     try {
 
@@ -78,7 +80,7 @@ router.post("/watchlist", authenticateUser, async (req, res) => {
 
 // MARK AS WATCHED
 
-router.post("/watched", authenticateUser, async (req, res) => {
+router.post("/watched", authenticateUser, validate(movieActionSchema), async (req, res) => {
 
     try {
 
@@ -197,13 +199,59 @@ router.get("/watched", authenticateUser, async (req, res) => {
 });
 
 
-// REMOVE MOVIE
+// RATE MOVIE
 
-router.delete("/:movieId", authenticateUser, async (req, res) => {
+router.patch("/:movieId/rating", authenticateUser, validate(movieIdParamSchema, "params"), validate(ratingSchema), async (req, res) => {
 
     try {
 
-        const movieId = parseInt(req.params.movieId);
+        const movieId = req.params.movieId;
+        const { rating } = req.body;
+
+        const userMovie = await prisma.userMovie.findFirst({
+            where: {
+                movieId,
+                userId: req.user.userId
+            }
+        });
+
+        if (!userMovie) {
+            return res.status(404).json({
+                message: "Movie not found in your library"
+            });
+        }
+
+        if (userMovie.status !== "WATCHED") {
+            return res.status(400).json({
+                message: "You can only rate movies you have watched"
+            });
+        }
+
+        const updated = await prisma.userMovie.update({
+            where: { id: userMovie.id },
+            data: { rating }
+        });
+
+        res.json(updated);
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            message: "Server error"
+        });
+    }
+});
+
+
+// REMOVE MOVIE
+
+router.delete("/:movieId", authenticateUser, validate(movieIdParamSchema, "params"), async (req, res) => {
+
+    try {
+
+        const movieId = req.params.movieId;
 
         await prisma.userMovie.deleteMany({
             where: {
