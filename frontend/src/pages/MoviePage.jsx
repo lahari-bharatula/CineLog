@@ -25,6 +25,11 @@ function MoviePage() {
     const [actionLoading, setActionLoading] = useState(false);
     const [editingDate, setEditingDate] = useState(false);
     const [dateLoading, setDateLoading] = useState(false);
+    const [editingReview, setEditingReview] = useState(false);
+    const [reviewInput, setReviewInput] = useState("");
+    const [reviewLoading, setReviewLoading] = useState(false);
+    const [reviewError, setReviewError] = useState(null);
+    const [confirmDelete, setConfirmDelete] = useState(false);
 
     useEffect(() => {
         async function fetchMovie() {
@@ -145,6 +150,36 @@ function MoviePage() {
             month: "short",
             day: "numeric",
         });
+    }
+
+    async function handleSaveReview() {
+        const trimmed = reviewInput.trim();
+        if (!trimmed) return;
+        setReviewLoading(true);
+        setReviewError(null);
+        try {
+            const res = await api.put(`/movies/${id}/review`, { review: trimmed });
+            setUserMovie(res.data);
+            setEditingReview(false);
+        } catch (err) {
+            setReviewError(err.response?.data?.message || "Failed to save review");
+        } finally {
+            setReviewLoading(false);
+        }
+    }
+
+    async function handleDeleteReview() {
+        setReviewLoading(true);
+        try {
+            const res = await api.delete(`/movies/${id}/review`);
+            setUserMovie(res.data);
+            setConfirmDelete(false);
+            setEditingReview(false);
+        } catch {
+            // silent
+        } finally {
+            setReviewLoading(false);
+        }
     }
 
     function toInputDate(dateStr) {
@@ -395,6 +430,67 @@ function MoviePage() {
                         )}
                     </div>
                 </div>
+
+                {/* Review section */}
+                {user && isWatched && (
+                    <section className="mt-10">
+                        <div className="flex items-center justify-between mb-3">
+                            <h2 className="text-xl font-bold">Your Review</h2>
+                            {!editingReview && userMovie.review && (
+                                <div className="flex gap-3">
+                                    <button
+                                        onClick={() => { setReviewInput(userMovie.review); setEditingReview(true); setConfirmDelete(false); }}
+                                        className="text-xs text-green-400 hover:underline"
+                                    >
+                                        Edit
+                                    </button>
+                                    {confirmDelete ? (
+                                        <span className="flex gap-2 text-xs">
+                                            <button onClick={handleDeleteReview} disabled={reviewLoading} className="text-red-400 hover:underline">Confirm delete</button>
+                                            <button onClick={() => setConfirmDelete(false)} className="text-zinc-500 hover:underline">Cancel</button>
+                                        </span>
+                                    ) : (
+                                        <button onClick={() => setConfirmDelete(true)} className="text-xs text-zinc-500 hover:text-red-400">Delete</button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {editingReview ? (
+                            <div className="space-y-2">
+                                <textarea
+                                    value={reviewInput}
+                                    onChange={(e) => setReviewInput(e.target.value)}
+                                    maxLength={2000}
+                                    rows={5}
+                                    placeholder="What did you think of this movie?"
+                                    className="w-full max-w-3xl bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-sm text-zinc-200 focus:outline-none focus:border-green-400 resize-none"
+                                />
+                                <div className="flex items-center gap-3">
+                                    <span className="text-xs text-zinc-600">{reviewInput.trim().length}/2000</span>
+                                    <button
+                                        onClick={handleSaveReview}
+                                        disabled={reviewLoading || !reviewInput.trim()}
+                                        className="px-4 py-1.5 bg-green-500 text-black text-sm rounded-lg font-medium hover:bg-green-400 transition disabled:opacity-50"
+                                    >
+                                        {reviewLoading ? "Saving..." : "Save"}
+                                    </button>
+                                    <button onClick={() => { setEditingReview(false); setReviewError(null); }} className="px-4 py-1.5 border border-zinc-700 text-sm rounded-lg hover:bg-zinc-800 transition">Cancel</button>
+                                </div>
+                                {reviewError && <p className="text-xs text-red-400">{reviewError}</p>}
+                            </div>
+                        ) : userMovie.review ? (
+                            <p className="text-sm text-zinc-300 leading-relaxed max-w-3xl whitespace-pre-line">{userMovie.review}</p>
+                        ) : (
+                            <button
+                                onClick={() => { setReviewInput(""); setEditingReview(true); }}
+                                className="text-sm text-zinc-500 hover:text-green-400 transition"
+                            >
+                                Write a review...
+                            </button>
+                        )}
+                    </section>
+                )}
 
                 {/* Cast section */}
                 {cast.length > 0 && (

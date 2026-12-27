@@ -3,7 +3,7 @@ import express from "express";
 import prisma from "../lib/prisma.js";
 
 import authenticateUser from "../middleware/auth.middleware.js";
-import { movieActionSchema, movieIdParamSchema, ratingSchema, watchedDateSchema } from "../validation/schemas.js";
+import { movieActionSchema, movieIdParamSchema, ratingSchema, watchedDateSchema, reviewSchema } from "../validation/schemas.js";
 import { validate } from "../middleware/validate.js";
 
 const router = express.Router();
@@ -250,6 +250,7 @@ router.get("/diary", authenticateUser, async (req, res) => {
                     poster: true,
                     rating: true,
                     watchedAt: true,
+                    review: true,
                 },
             }),
             prisma.userMovie.count({ where }),
@@ -364,6 +365,75 @@ router.patch("/:movieId/watched-date", authenticateUser, validate(movieIdParamSc
         res.status(500).json({
             message: "Server error"
         });
+    }
+});
+
+
+// CREATE/UPDATE REVIEW
+
+router.put("/:movieId/review", authenticateUser, validate(movieIdParamSchema, "params"), validate(reviewSchema), async (req, res) => {
+
+    try {
+
+        const movieId = req.params.movieId;
+        const { review } = req.body;
+
+        const userMovie = await prisma.userMovie.findFirst({
+            where: { movieId, userId: req.user.userId }
+        });
+
+        if (!userMovie) {
+            return res.status(404).json({ message: "Movie not found in your library" });
+        }
+
+        if (userMovie.status !== "WATCHED") {
+            return res.status(400).json({ message: "You can only review movies you have watched" });
+        }
+
+        const updated = await prisma.userMovie.update({
+            where: { id: userMovie.id },
+            data: { review }
+        });
+
+        res.json(updated);
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({ message: "Server error" });
+    }
+});
+
+
+// DELETE REVIEW
+
+router.delete("/:movieId/review", authenticateUser, validate(movieIdParamSchema, "params"), async (req, res) => {
+
+    try {
+
+        const movieId = req.params.movieId;
+
+        const userMovie = await prisma.userMovie.findFirst({
+            where: { movieId, userId: req.user.userId }
+        });
+
+        if (!userMovie) {
+            return res.status(404).json({ message: "Movie not found in your library" });
+        }
+
+        const updated = await prisma.userMovie.update({
+            where: { id: userMovie.id },
+            data: { review: null }
+        });
+
+        res.json(updated);
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({ message: "Server error" });
     }
 });
 

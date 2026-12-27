@@ -148,6 +148,9 @@ function DiaryPage() {
                                         <StarRating rating={entry.rating} readOnly size={14} />
                                     </div>
                                 )}
+                                {entry.review && (
+                                    <p className="text-xs text-zinc-500 mt-0.5 line-clamp-1">{entry.review}</p>
+                                )}
                             </div>
 
                             <span className="text-xs text-zinc-500 shrink-0">

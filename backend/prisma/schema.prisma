@@ -46,6 +46,7 @@ model UserMovie {
   status      MovieStatus
   rating      Float?
   watchedAt   DateTime?
+  review      String?
 
   createdAt   DateTime @default(now())
 

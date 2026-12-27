@@ -51,6 +51,12 @@ export const watchedDateSchema = z.object({
         }, "Watched date cannot be in the future")
 });
 
+export const reviewSchema = z.object({
+    review: z.string()
+        .transform((val) => val.trim())
+        .pipe(z.string().min(1, "Review cannot be empty").max(2000, "Review must be at most 2,000 characters"))
+});
+
 export const profileUpdateSchema = z.object({
     bio: z.string().max(500, "Bio must be at most 500 characters").nullable()
 });
