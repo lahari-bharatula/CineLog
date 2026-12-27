@@ -60,6 +60,7 @@ function WatchedPage() {
                         key={movie.id}
                         status="WATCHED"
                         rating={movie.rating}
+                        watchedAt={movie.watchedAt}
                         onStatusChange={fetchWatchedlist}
                         movie={{
                             id: movie.movieId,

@@ -3,7 +3,7 @@ import api from "../services/api";
 import useAuthStore from "../store/authStore";
 import StarRating from "./StarRating";
 
-function MovieCard({ movie, onStatusChange, status, rating }) {
+function MovieCard({ movie, onStatusChange, status, rating, watchedAt }) {
     const imageUrl = `https://image.tmdb.org/t/p/w500/${movie.poster_path}`;
     const { user } = useAuthStore();
 
@@ -55,6 +55,11 @@ function MovieCard({ movie, onStatusChange, status, rating }) {
                         <StarRating rating={rating} readOnly size="sm" />
                     ) : (
                         <span className="text-xs text-zinc-500">No rating</span>
+                    )}
+                    {watchedAt && (
+                        <p className="text-[10px] text-zinc-600 mt-0.5">
+                            {new Date(watchedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                        </p>
                     )}
                 </div>
             )}

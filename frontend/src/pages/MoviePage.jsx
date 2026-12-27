@@ -23,6 +23,8 @@ function MoviePage() {
     const [ratingLoading, setRatingLoading] = useState(false);
     const [ratingError, setRatingError] = useState(null);
     const [actionLoading, setActionLoading] = useState(false);
+    const [editingDate, setEditingDate] = useState(false);
+    const [dateLoading, setDateLoading] = useState(false);
 
     useEffect(() => {
         async function fetchMovie() {
@@ -118,6 +120,37 @@ function MoviePage() {
         } finally {
             setActionLoading(false);
         }
+    }
+
+    async function handleDateChange(dateStr) {
+        setDateLoading(true);
+        try {
+            const res = await api.patch(
+                `/movies/${id}/watched-date`,
+                { watchedAt: new Date(dateStr).toISOString() }
+            );
+            setUserMovie(res.data);
+            setEditingDate(false);
+        } catch {
+            // silent
+        } finally {
+            setDateLoading(false);
+        }
+    }
+
+    function formatWatchedDate(dateStr) {
+        if (!dateStr) return null;
+        return new Date(dateStr).toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+        });
+    }
+
+    function toInputDate(dateStr) {
+        if (!dateStr) return "";
+        const d = new Date(dateStr);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     // Loading skeleton
@@ -326,6 +359,37 @@ function MoviePage() {
                                             }
                                         </p>
                                     )}
+
+                                {/* Watched date */}
+                                {isWatched && (
+                                    <div className="mt-2">
+                                        {editingDate ? (
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    type="date"
+                                                    defaultValue={toInputDate(userMovie.watchedAt)}
+                                                    max={toInputDate(new Date().toISOString())}
+                                                    onChange={(e) => {
+                                                        if (e.target.value) handleDateChange(e.target.value);
+                                                    }}
+                                                    className="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-sm text-zinc-200 focus:outline-none focus:border-green-400"
+                                                />
+                                                {dateLoading && <span className="text-xs text-zinc-500">Saving...</span>}
+                                                <button onClick={() => setEditingDate(false)} className="text-xs text-zinc-500 hover:text-zinc-300">Cancel</button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                onClick={() => setEditingDate(true)}
+                                                className="text-xs text-zinc-500 hover:text-zinc-300 transition"
+                                            >
+                                                {userMovie.watchedAt
+                                                    ? `Watched ${formatWatchedDate(userMovie.watchedAt)}`
+                                                    : "Add watched date"
+                                                }
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
                                 </div>
                             </div>
                         )}

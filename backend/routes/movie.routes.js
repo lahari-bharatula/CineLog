@@ -3,7 +3,7 @@ import express from "express";
 import prisma from "../lib/prisma.js";
 
 import authenticateUser from "../middleware/auth.middleware.js";
-import { movieActionSchema, movieIdParamSchema, ratingSchema } from "../validation/schemas.js";
+import { movieActionSchema, movieIdParamSchema, ratingSchema, watchedDateSchema } from "../validation/schemas.js";
 import { validate } from "../middleware/validate.js";
 
 const router = express.Router();
@@ -113,7 +113,8 @@ router.post("/watched", authenticateUser, validate(movieActionSchema), async (re
                     id: existingMovie.id
                 },
                 data: {
-                    status: "WATCHED"
+                    status: "WATCHED",
+                    watchedAt: new Date()
                 }
             });
 
@@ -129,6 +130,7 @@ router.post("/watched", authenticateUser, validate(movieActionSchema), async (re
                 poster,
 
                 status: "WATCHED",
+                watchedAt: new Date(),
 
                 userId: req.user.userId
             }
@@ -230,6 +232,52 @@ router.patch("/:movieId/rating", authenticateUser, validate(movieIdParamSchema, 
         const updated = await prisma.userMovie.update({
             where: { id: userMovie.id },
             data: { rating }
+        });
+
+        res.json(updated);
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            message: "Server error"
+        });
+    }
+});
+
+
+// UPDATE WATCHED DATE
+
+router.patch("/:movieId/watched-date", authenticateUser, validate(movieIdParamSchema, "params"), validate(watchedDateSchema), async (req, res) => {
+
+    try {
+
+        const movieId = req.params.movieId;
+        const { watchedAt } = req.body;
+
+        const userMovie = await prisma.userMovie.findFirst({
+            where: {
+                movieId,
+                userId: req.user.userId
+            }
+        });
+
+        if (!userMovie) {
+            return res.status(404).json({
+                message: "Movie not found in your library"
+            });
+        }
+
+        if (userMovie.status !== "WATCHED") {
+            return res.status(400).json({
+                message: "You can only set watched date for movies you have watched"
+            });
+        }
+
+        const updated = await prisma.userMovie.update({
+            where: { id: userMovie.id },
+            data: { watchedAt: new Date(watchedAt) }
         });
 
         res.json(updated);

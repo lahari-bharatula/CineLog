@@ -292,6 +292,11 @@ function ProfilePage() {
                                         <StarRating rating={m.rating} readOnly size={12} />
                                     </div>
                                 )}
+                                {m.watchedAt && (
+                                    <p className="text-[10px] text-zinc-600 text-center">
+                                        {new Date(m.watchedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                                    </p>
+                                )}
                             </Link>
                         ))}
                     </div>

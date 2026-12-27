@@ -39,6 +39,18 @@ export const ratingSchema = z.object({
         .nullable()
 });
 
+export const watchedDateSchema = z.object({
+    watchedAt: z.string()
+        .refine((val) => !isNaN(Date.parse(val)), "Invalid date format")
+        .refine((val) => {
+            const d = new Date(val);
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(23, 59, 59, 999);
+            return d <= tomorrow;
+        }, "Watched date cannot be in the future")
+});
+
 export const profileUpdateSchema = z.object({
     bio: z.string().max(500, "Bio must be at most 500 characters").nullable()
 });

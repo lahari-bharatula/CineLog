@@ -23,6 +23,7 @@ router.get("/:username/profile", async (req, res) => {
                         poster: true,
                         status: true,
                         rating: true,
+                        watchedAt: true,
                         createdAt: true,
                     },
                     orderBy: { createdAt: "desc" },
