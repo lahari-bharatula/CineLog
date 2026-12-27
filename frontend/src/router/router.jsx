@@ -8,6 +8,7 @@ import MoviePage from "../pages/MoviePage";
 import ExplorePage from "../pages/ExplorePage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
+import ProfilePage from "../pages/ProfilePage";
 
 
 const router=createBrowserRouter([
@@ -47,6 +48,10 @@ const router=createBrowserRouter([
             {
                 path: "register",
                 element: <RegisterPage />
+            },
+            {
+                path: "profile/:username",
+                element: <ProfilePage />
             },
         ],
     },   

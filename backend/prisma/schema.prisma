@@ -14,9 +14,26 @@ model User {
   username  String @unique
   password  String
 
+  bio       String?
+
   createdAt DateTime @default(now())
 
-  movies UserMovie[]  
+  movies    UserMovie[]
+  favorites FavoriteMovie[]
+}
+
+model FavoriteMovie {
+  id       String @id @default(cuid())
+  movieId  Int
+  title    String
+  poster   String?
+  position Int
+
+  userId   String
+  user     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([movieId, userId])
+  @@index([userId])
 }
 
 model UserMovie {

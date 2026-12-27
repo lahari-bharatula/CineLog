@@ -38,3 +38,15 @@ export const ratingSchema = z.object({
         )
         .nullable()
 });
+
+export const profileUpdateSchema = z.object({
+    bio: z.string().max(500, "Bio must be at most 500 characters").nullable()
+});
+
+export const favoritesSchema = z.object({
+    favorites: z.array(z.object({
+        movieId: z.number().int().positive(),
+        title: z.string().min(1),
+        poster: z.string().nullable().optional()
+    })).max(4, "You can have at most 4 favorite movies")
+});

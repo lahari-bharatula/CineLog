@@ -96,9 +96,9 @@ function Navbar() {
         {
           user && (
 
-              <span className="text-zinc-400">
+              <Link to={`/profile/${user.username}`} className="text-zinc-400 hover:text-green-400 transition duration-300">
                   {user.username}
-              </span>
+              </Link>
 
           )
         }
