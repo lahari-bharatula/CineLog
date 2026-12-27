@@ -10,6 +10,7 @@ import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import ProfilePage from "../pages/ProfilePage";
 import DiaryPage from "../pages/DiaryPage";
+import ListDetailPage from "../pages/ListDetailPage";
 
 
 const router=createBrowserRouter([
@@ -57,6 +58,10 @@ const router=createBrowserRouter([
             {
                 path: "diary",
                 element: <DiaryPage />
+            },
+            {
+                path: "lists/:listId",
+                element: <ListDetailPage />
             },
         ],
     },   

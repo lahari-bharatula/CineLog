@@ -25,6 +25,9 @@ function MoviePage() {
     const [actionLoading, setActionLoading] = useState(false);
     const [editingDate, setEditingDate] = useState(false);
     const [dateLoading, setDateLoading] = useState(false);
+    const [showListPicker, setShowListPicker] = useState(false);
+    const [userLists, setUserLists] = useState([]);
+    const [listMsg, setListMsg] = useState(null);
     const [editingReview, setEditingReview] = useState(false);
     const [reviewInput, setReviewInput] = useState("");
     const [reviewLoading, setReviewLoading] = useState(false);
@@ -124,6 +127,28 @@ function MoviePage() {
             alert(err.response?.data?.message || "Failed to mark as watched");
         } finally {
             setActionLoading(false);
+        }
+    }
+
+    async function openListPicker() {
+        setListMsg(null);
+        try {
+            const res = await api.get("/lists");
+            setUserLists(res.data);
+        } catch {
+            setUserLists([]);
+        }
+        setShowListPicker(true);
+    }
+
+    async function handleAddToList(listId) {
+        setListMsg(null);
+        try {
+            await api.post(`/lists/${listId}/movies`, { movieId: parseInt(id) });
+            setListMsg("Added!");
+            setTimeout(() => { setShowListPicker(false); setListMsg(null); }, 1000);
+        } catch (err) {
+            setListMsg(err.response?.data?.message || "Failed to add");
         }
     }
 
@@ -357,6 +382,35 @@ function MoviePage() {
                                     >
                                         {isWatched ? "✓ Watched" : "Watched"}
                                     </button>
+
+                                    <div className="relative">
+                                        <button
+                                            onClick={openListPicker}
+                                            className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-zinc-800 border border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400 transition-all"
+                                        >
+                                            + List
+                                        </button>
+                                        {showListPicker && (
+                                            <div className="absolute top-full left-0 mt-2 w-56 bg-zinc-900 border border-zinc-700 rounded-lg shadow-xl z-20 max-h-48 overflow-y-auto">
+                                                {userLists.length === 0 ? (
+                                                    <p className="p-3 text-xs text-zinc-500">No lists yet. Create one from the Lists page.</p>
+                                                ) : (
+                                                    userLists.map((l) => (
+                                                        <button
+                                                            key={l.id}
+                                                            onClick={() => handleAddToList(l.id)}
+                                                            className="w-full text-left px-3 py-2 text-sm hover:bg-zinc-800 transition"
+                                                        >
+                                                            {l.name}
+                                                            <span className="text-zinc-600 ml-1 text-xs">({l._count.movies})</span>
+                                                        </button>
+                                                    ))
+                                                )}
+                                                {listMsg && <p className="px-3 py-2 text-xs text-green-400">{listMsg}</p>}
+                                                <button onClick={() => setShowListPicker(false)} className="w-full text-left px-3 py-2 text-xs text-zinc-500 hover:text-zinc-300 border-t border-zinc-800">Close</button>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
 
                                 {/* Rating */}

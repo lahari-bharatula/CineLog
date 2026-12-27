@@ -68,3 +68,25 @@ export const favoritesSchema = z.object({
         poster: z.string().nullable().optional()
     })).max(4, "You can have at most 4 favorite movies")
 });
+
+export const createListSchema = z.object({
+    name: z.string().min(1, "Name is required").max(100, "Name must be at most 100 characters"),
+    description: z.string().max(500, "Description must be at most 500 characters").optional().nullable()
+});
+
+export const updateListSchema = z.object({
+    name: z.string().min(1, "Name is required").max(100, "Name must be at most 100 characters").optional(),
+    description: z.string().max(500, "Description must be at most 500 characters").optional().nullable()
+});
+
+export const listIdParamSchema = z.object({
+    listId: z.string().min(1, "listId is required")
+});
+
+export const addListMovieSchema = z.object({
+    movieId: z.number().int().positive("movieId must be a positive integer")
+});
+
+export const reorderListSchema = z.object({
+    movieIds: z.array(z.number().int().positive()).min(1, "At least one movieId required")
+});
