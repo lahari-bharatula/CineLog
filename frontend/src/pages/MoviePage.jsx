@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import tmdb from "../services/tmdb";
 import api from "../services/api";
 import useAuthStore from "../store/authStore";
@@ -33,23 +33,40 @@ function MoviePage() {
     const [reviewLoading, setReviewLoading] = useState(false);
     const [reviewError, setReviewError] = useState(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
+    const listPickerRef = useRef(null);
 
     useEffect(() => {
+        if (!showListPicker) return;
+        function handleClickOutside(e) {
+            if (listPickerRef.current && !listPickerRef.current.contains(e.target)) {
+                setShowListPicker(false);
+                setListMsg(null);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [showListPicker]);
+
+    useEffect(() => {
+        const controller = new AbortController();
         async function fetchMovie() {
             setLoading(true);
             setError(null);
             try {
                 const response = await tmdb.get(
-                    `/movie/${id}?append_to_response=credits`
+                    `/movie/${id}?append_to_response=credits`,
+                    { signal: controller.signal }
                 );
                 setMovie(response.data);
             } catch (err) {
+                if (controller.signal.aborted) return;
                 setError("Failed to load movie details");
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setLoading(false);
             }
         }
         fetchMovie();
+        return () => controller.abort();
     }, [id]);
 
     useEffect(() => {
@@ -130,7 +147,12 @@ function MoviePage() {
         }
     }
 
-    async function openListPicker() {
+    async function toggleListPicker() {
+        if (showListPicker) {
+            setShowListPicker(false);
+            setListMsg(null);
+            return;
+        }
         setListMsg(null);
         try {
             const res = await api.get("/lists");
@@ -234,8 +256,16 @@ function MoviePage() {
 
     if (error || !movie) {
         return (
-            <div className="text-white p-10">
-                <p className="text-red-400 text-lg">{error || "Movie not found"}</p>
+            <div className="text-white p-10 text-center">
+                <p className="text-red-400 text-lg mb-4">{error || "Movie not found"}</p>
+                {error && (
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="px-5 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-sm text-zinc-300 hover:border-green-500 hover:text-green-400 transition"
+                    >
+                        Retry
+                    </button>
+                )}
             </div>
         );
     }
@@ -383,9 +413,9 @@ function MoviePage() {
                                         {isWatched ? "✓ Watched" : "Watched"}
                                     </button>
 
-                                    <div className="relative">
+                                    <div className="relative" ref={listPickerRef}>
                                         <button
-                                            onClick={openListPicker}
+                                            onClick={toggleListPicker}
                                             className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-zinc-800 border border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400 transition-all"
                                         >
                                             + List
@@ -407,7 +437,6 @@ function MoviePage() {
                                                     ))
                                                 )}
                                                 {listMsg && <p className="px-3 py-2 text-xs text-green-400">{listMsg}</p>}
-                                                <button onClick={() => setShowListPicker(false)} className="w-full text-left px-3 py-2 text-xs text-zinc-500 hover:text-zinc-300 border-t border-zinc-800">Close</button>
                                             </div>
                                         )}
                                     </div>

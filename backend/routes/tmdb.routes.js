@@ -3,12 +3,19 @@ import { tmdbFetch } from "../lib/tmdb.js";
 
 const router = Router();
 
+function handleTmdbError(err, res) {
+    const status = err.status || 502;
+    const message = err.status ? err.message : "TMDB service unavailable";
+    if (!err.status) console.error("TMDB unexpected error:", err.message);
+    res.status(status).json({ message });
+}
+
 router.get("/trending/movie/week", async (req, res) => {
     try {
         const data = await tmdbFetch("/trending/movie/week");
         res.json(data);
     } catch (err) {
-        res.status(err.status || 500).json({ message: err.message });
+        handleTmdbError(err, res);
     }
 });
 
@@ -17,7 +24,7 @@ router.get("/movie/popular", async (req, res) => {
         const data = await tmdbFetch("/movie/popular");
         res.json(data);
     } catch (err) {
-        res.status(err.status || 500).json({ message: err.message });
+        handleTmdbError(err, res);
     }
 });
 
@@ -26,7 +33,7 @@ router.get("/movie/top_rated", async (req, res) => {
         const data = await tmdbFetch("/movie/top_rated");
         res.json(data);
     } catch (err) {
-        res.status(err.status || 500).json({ message: err.message });
+        handleTmdbError(err, res);
     }
 });
 
@@ -37,7 +44,7 @@ router.get("/search/movie", async (req, res) => {
         const data = await tmdbFetch(`/search/movie?query=${encodeURIComponent(query)}`);
         res.json(data);
     } catch (err) {
-        res.status(err.status || 500).json({ message: err.message });
+        handleTmdbError(err, res);
     }
 });
 
@@ -48,7 +55,7 @@ router.get("/movie/:id", async (req, res) => {
         const data = await tmdbFetch(`/movie/${id}?append_to_response=credits`);
         res.json(data);
     } catch (err) {
-        res.status(err.status || 500).json({ message: err.message });
+        handleTmdbError(err, res);
     }
 });
 
