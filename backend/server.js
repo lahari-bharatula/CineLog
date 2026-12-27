@@ -1,9 +1,12 @@
 import "dotenv/config";
 import app from "./app.js";
 
-if (!process.env.JWT_SECRET) {
-    console.error("FATAL: JWT_SECRET is not set");
-    process.exit(1);
+const required = ["JWT_SECRET", "DATABASE_URL", "TMDB_ACCESS_TOKEN"];
+for (const key of required) {
+    if (!process.env[key]) {
+        console.error(`FATAL: ${key} is not set`);
+        process.exit(1);
+    }
 }
 
 const PORT = process.env.PORT || 5000;

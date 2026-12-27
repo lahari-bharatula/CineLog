@@ -37,7 +37,7 @@ router.post("/", authenticateUser, validate(createListSchema), async (req, res) 
 
         res.status(201).json(list);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -60,7 +60,7 @@ router.get("/", authenticateUser, async (req, res) => {
 
         res.json(lists);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -79,7 +79,7 @@ router.get("/:listId", authenticateUser, validate(listIdParamSchema, "params"), 
 
         res.json({ ...list, movies });
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -97,7 +97,7 @@ router.patch("/:listId", authenticateUser, validate(listIdParamSchema, "params")
         const updated = await prisma.userList.update({ where: { id: list.id }, data });
         res.json(updated);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -111,7 +111,7 @@ router.delete("/:listId", authenticateUser, validate(listIdParamSchema, "params"
         await prisma.userList.delete({ where: { id: list.id } });
         res.json({ message: "List deleted" });
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -140,7 +140,7 @@ router.post("/:listId/movies", authenticateUser, validate(listIdParamSchema, "pa
 
         res.status(201).json(movie);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -171,7 +171,7 @@ router.delete("/:listId/movies/:movieId", authenticateUser, async (req, res) => 
 
         res.json({ message: "Movie removed" });
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -214,7 +214,7 @@ router.patch("/:listId/reorder", authenticateUser, validate(listIdParamSchema, "
 
         res.json(updated);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });

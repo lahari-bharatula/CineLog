@@ -1,54 +1,53 @@
 import { Router } from "express";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../lib/prisma.js";
 import authenticateUser from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.js";
 import { profileUpdateSchema, favoritesSchema } from "../validation/schemas.js";
-
-const prisma = new PrismaClient();
 const router = Router();
 
 router.get("/:username/profile", async (req, res) => {
     try {
         const user = await prisma.user.findUnique({
             where: { username: req.params.username },
-            select: {
-                id: true,
-                username: true,
-                bio: true,
-                createdAt: true,
-                movies: {
-                    select: {
-                        movieId: true,
-                        title: true,
-                        poster: true,
-                        status: true,
-                        rating: true,
-                        watchedAt: true,
-                        createdAt: true,
-                    },
-                    orderBy: { createdAt: "desc" },
-                },
-                favorites: {
-                    select: {
-                        movieId: true,
-                        title: true,
-                        poster: true,
-                        position: true,
-                    },
-                    orderBy: { position: "asc" },
-                },
-            },
+            select: { id: true, username: true, bio: true, createdAt: true },
         });
 
         if (!user) return res.status(404).json({ message: "User not found" });
 
-        const watched = user.movies.filter((m) => m.status === "WATCHED");
-        const watchlist = user.movies.filter((m) => m.status === "WATCHLIST");
-        const ratings = watched.filter((m) => m.rating !== null).map((m) => m.rating);
+        const [watchedCount, watchlistCount, ratingAgg, recentMovies, favorites] = await Promise.all([
+            prisma.userMovie.count({ where: { userId: user.id, status: "WATCHED" } }),
+            prisma.userMovie.count({ where: { userId: user.id, status: "WATCHLIST" } }),
+            prisma.userMovie.aggregate({
+                where: { userId: user.id, status: "WATCHED", rating: { not: null } },
+                _avg: { rating: true },
+                _count: { rating: true },
+            }),
+            prisma.userMovie.findMany({
+                where: { userId: user.id, status: "WATCHED" },
+                orderBy: { createdAt: "desc" },
+                take: 6,
+                select: { movieId: true, title: true, poster: true, rating: true, watchedAt: true },
+            }),
+            prisma.favoriteMovie.findMany({
+                where: { userId: user.id },
+                orderBy: { position: "asc" },
+                select: { movieId: true, title: true, poster: true, position: true },
+            }),
+        ]);
+
+        const ratedMovies = await prisma.userMovie.findMany({
+            where: { userId: user.id, status: "WATCHED", rating: { not: null } },
+            select: { rating: true },
+        });
 
         const ratingDistribution = {};
         for (let r = 0.5; r <= 5; r += 0.5) {
-            ratingDistribution[r] = ratings.filter((v) => v === r).length;
+            ratingDistribution[r] = 0;
+        }
+        for (const m of ratedMovies) {
+            if (ratingDistribution[m.rating] !== undefined) {
+                ratingDistribution[m.rating]++;
+            }
         }
 
         res.json({
@@ -56,17 +55,17 @@ router.get("/:username/profile", async (req, res) => {
             bio: user.bio,
             memberSince: user.createdAt,
             stats: {
-                totalWatched: watched.length,
-                totalWatchlist: watchlist.length,
-                averageRating: ratings.length ? +(ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : null,
-                totalRatings: ratings.length,
+                totalWatched: watchedCount,
+                totalWatchlist: watchlistCount,
+                averageRating: ratingAgg._avg.rating ? +ratingAgg._avg.rating.toFixed(1) : null,
+                totalRatings: ratingAgg._count.rating,
             },
             ratingDistribution,
-            recentMovies: watched.slice(0, 6),
-            favorites: user.favorites,
+            recentMovies,
+            favorites,
         });
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -81,7 +80,7 @@ router.patch("/profile", authenticateUser, validate(profileUpdateSchema), async 
         });
         res.json(updated);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });
@@ -114,7 +113,7 @@ router.put("/favorites", authenticateUser, validate(favoritesSchema), async (req
 
         res.json(updated);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({ message: "Server error" });
     }
 });

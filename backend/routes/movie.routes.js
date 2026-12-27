@@ -69,7 +69,7 @@ router.post("/watchlist", authenticateUser, validate(movieActionSchema), async (
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
@@ -140,7 +140,7 @@ router.post("/watched", authenticateUser, validate(movieActionSchema), async (re
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
@@ -166,7 +166,7 @@ router.get("/watchlist", authenticateUser, async (req, res) => {
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
@@ -192,7 +192,7 @@ router.get("/watched", authenticateUser, async (req, res) => {
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
@@ -268,7 +268,7 @@ router.get("/diary", authenticateUser, async (req, res) => {
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
@@ -314,7 +314,7 @@ router.patch("/:movieId/rating", authenticateUser, validate(movieIdParamSchema, 
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
@@ -360,7 +360,7 @@ router.patch("/:movieId/watched-date", authenticateUser, validate(movieIdParamSc
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
@@ -399,7 +399,7 @@ router.put("/:movieId/review", authenticateUser, validate(movieIdParamSchema, "p
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({ message: "Server error" });
     }
@@ -431,7 +431,7 @@ router.delete("/:movieId/review", authenticateUser, validate(movieIdParamSchema,
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({ message: "Server error" });
     }
@@ -459,7 +459,7 @@ router.delete("/:movieId", authenticateUser, validate(movieIdParamSchema, "param
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         res.status(500).json({
             message: "Server error"
