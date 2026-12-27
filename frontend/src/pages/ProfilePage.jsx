@@ -278,7 +278,10 @@ function ProfilePage() {
             {/* Recent Movies */}
             {recentMovies.length > 0 && (
                 <div className="space-y-3">
-                    <h2 className="text-lg font-semibold">Recently Watched</h2>
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-lg font-semibold">Recently Watched</h2>
+                        {isOwner && <Link to="/diary" className="text-xs text-green-400 hover:underline">View diary</Link>}
+                    </div>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
                         {recentMovies.map((m) => (
                             <Link key={m.movieId} to={`/movie/${m.movieId}`} className="group space-y-1">

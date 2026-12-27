@@ -93,6 +93,17 @@ function Navbar() {
         >
           Watched
         </Link>
+
+        <Link
+          to="/diary"
+          className="
+            hover:text-green-400
+            transition
+            duration-300
+          "
+        >
+          Diary
+        </Link>
         {
           user && (
 

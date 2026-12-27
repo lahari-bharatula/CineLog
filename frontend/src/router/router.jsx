@@ -9,6 +9,7 @@ import ExplorePage from "../pages/ExplorePage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import ProfilePage from "../pages/ProfilePage";
+import DiaryPage from "../pages/DiaryPage";
 
 
 const router=createBrowserRouter([
@@ -52,6 +53,10 @@ const router=createBrowserRouter([
             {
                 path: "profile/:username",
                 element: <ProfilePage />
+            },
+            {
+                path: "diary",
+                element: <DiaryPage />
             },
         ],
     },   

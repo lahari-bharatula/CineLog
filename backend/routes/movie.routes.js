@@ -201,6 +201,81 @@ router.get("/watched", authenticateUser, async (req, res) => {
 });
 
 
+// DIARY
+
+router.get("/diary", authenticateUser, async (req, res) => {
+
+    try {
+
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 20));
+        const year = req.query.year ? parseInt(req.query.year) : null;
+        const month = req.query.month ? parseInt(req.query.month) : null;
+
+        if (year !== null && (isNaN(year) || year < 1900 || year > 2100)) {
+            return res.status(400).json({ message: "Invalid year" });
+        }
+        if (month !== null && (isNaN(month) || month < 1 || month > 12)) {
+            return res.status(400).json({ message: "Invalid month" });
+        }
+        if (month !== null && year === null) {
+            return res.status(400).json({ message: "Month filter requires year" });
+        }
+
+        const where = {
+            userId: req.user.userId,
+            status: "WATCHED",
+            watchedAt: { not: null },
+        };
+
+        if (year !== null) {
+            const start = month !== null
+                ? new Date(Date.UTC(year, month - 1, 1))
+                : new Date(Date.UTC(year, 0, 1));
+            const end = month !== null
+                ? new Date(Date.UTC(year, month, 1))
+                : new Date(Date.UTC(year + 1, 0, 1));
+            where.watchedAt = { gte: start, lt: end };
+        }
+
+        const [entries, total] = await Promise.all([
+            prisma.userMovie.findMany({
+                where,
+                orderBy: { watchedAt: "desc" },
+                skip: (page - 1) * limit,
+                take: limit,
+                select: {
+                    movieId: true,
+                    title: true,
+                    poster: true,
+                    rating: true,
+                    watchedAt: true,
+                },
+            }),
+            prisma.userMovie.count({ where }),
+        ]);
+
+        res.json({
+            entries,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).json({
+            message: "Server error"
+        });
+    }
+});
+
+
 // RATE MOVIE
 
 router.patch("/:movieId/rating", authenticateUser, validate(movieIdParamSchema, "params"), validate(ratingSchema), async (req, res) => {
