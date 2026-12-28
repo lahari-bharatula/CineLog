@@ -1,8 +1,21 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../services/api.js";
+import useMovieStatusStore from "../store/movieStatusStore.js";
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w185";
+
+function StatusDot({ movieId }) {
+    const storeStatus = useMovieStatusStore((s) => s.getStatus(movieId));
+    if (!storeStatus) return null;
+    if (storeStatus.status === "WATCHED") {
+        return <span className="text-[10px] text-green-400 font-medium">Watched</span>;
+    }
+    if (storeStatus.status === "WATCHLIST") {
+        return <span className="text-[10px] text-yellow-400 font-medium">Watchlist</span>;
+    }
+    return null;
+}
 
 function ListDetailPage() {
     const { listId } = useParams();
@@ -10,7 +23,6 @@ function ListDetailPage() {
     const [movieDetails, setMovieDetails] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-
     const [editing, setEditing] = useState(false);
     const [editName, setEditName] = useState("");
     const [editDesc, setEditDesc] = useState("");
@@ -78,13 +90,13 @@ function ListDetailPage() {
 
     if (loading) {
         return (
-            <div className="max-w-3xl mx-auto px-4 py-10">
+            <div className="max-w-3xl mx-auto px-4 py-8 sm:py-10">
                 <div className="animate-pulse space-y-4">
                     <div className="h-8 w-48 bg-zinc-800 rounded" />
                     <div className="h-4 w-72 bg-zinc-800 rounded" />
                     {[...Array(3)].map((_, i) => (
-                        <div key={i} className="flex gap-4">
-                            <div className="w-14 h-20 bg-zinc-800 rounded-lg" />
+                        <div key={i} className="flex gap-3 sm:gap-4">
+                            <div className="w-11 sm:w-14 h-16 sm:h-20 bg-zinc-800 rounded-lg" />
                             <div className="flex-1 space-y-2 py-2"><div className="h-4 w-40 bg-zinc-800 rounded" /></div>
                         </div>
                     ))}
@@ -93,11 +105,11 @@ function ListDetailPage() {
         );
     }
 
-    if (error) return <div className="max-w-3xl mx-auto px-4 py-10 text-red-400">{error}</div>;
+    if (error) return <div className="max-w-3xl mx-auto px-4 py-8 sm:py-10 text-red-400">{error}</div>;
     if (!list) return null;
 
     return (
-        <div className="max-w-3xl mx-auto px-4 py-10">
+        <div className="max-w-3xl mx-auto px-4 py-8 sm:py-10">
             <Link to="/lists" className="text-xs text-zinc-500 hover:text-zinc-300 mb-4 inline-block">&larr; All Lists</Link>
 
             {editing ? (
@@ -112,9 +124,9 @@ function ListDetailPage() {
                     </div>
                 </div>
             ) : (
-                <div className="mb-8">
+                <div className="mb-6 sm:mb-8">
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">{list.name}</h1>
+                        <h1 className="text-2xl sm:text-3xl font-bold">{list.name}</h1>
                         <button onClick={() => { setEditName(list.name); setEditDesc(list.description || ""); setEditing(true); }}
                             className="text-xs text-green-400 hover:underline">Edit</button>
                     </div>
@@ -133,28 +145,29 @@ function ListDetailPage() {
                     {list.movies.map((entry, idx) => {
                         const details = movieDetails[entry.movieId] || {};
                         return (
-                            <div key={entry.movieId} className="flex items-center gap-3 p-3 rounded-lg hover:bg-zinc-900 transition group">
+                            <div key={entry.movieId} className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg hover:bg-zinc-900 transition group">
                                 <span className="text-xs text-zinc-600 w-5 text-right shrink-0">{idx + 1}</span>
-
-                                <Link to={`/movie/${entry.movieId}`} className="flex items-center gap-3 flex-1 min-w-0">
+                                <Link to={`/movie/${entry.movieId}`} className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                                     {details.poster_path ? (
-                                        <img src={`${TMDB_IMG}${details.poster_path}`} alt="" className="w-12 h-18 object-cover rounded-lg shrink-0" />
+                                        <img src={`${TMDB_IMG}${details.poster_path}`} alt="" className="w-10 h-15 sm:w-12 sm:h-18 object-cover rounded-lg shrink-0" />
                                     ) : (
-                                        <div className="w-12 h-18 bg-zinc-800 rounded-lg shrink-0" />
+                                        <div className="w-10 h-15 sm:w-12 sm:h-18 bg-zinc-800 rounded-lg shrink-0" />
                                     )}
                                     <div className="min-w-0">
                                         <h3 className="text-sm font-semibold truncate group-hover:text-green-400 transition">{details.title || `Movie #${entry.movieId}`}</h3>
-                                        {details.release_date && <p className="text-xs text-zinc-500">{details.release_date.slice(0, 4)}</p>}
+                                        <div className="flex items-center gap-2">
+                                            {details.release_date && <p className="text-xs text-zinc-500">{details.release_date.slice(0, 4)}</p>}
+                                            <StatusDot movieId={entry.movieId} />
+                                        </div>
                                     </div>
                                 </Link>
-
                                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
                                     <button onClick={() => handleMove(entry.movieId, -1)} disabled={idx === 0}
-                                        className="w-6 h-6 flex items-center justify-center text-zinc-500 hover:text-zinc-200 disabled:opacity-20" title="Move up">&#9650;</button>
+                                        className="w-7 h-7 flex items-center justify-center text-zinc-500 hover:text-zinc-200 disabled:opacity-20" title="Move up">&#9650;</button>
                                     <button onClick={() => handleMove(entry.movieId, 1)} disabled={idx === list.movies.length - 1}
-                                        className="w-6 h-6 flex items-center justify-center text-zinc-500 hover:text-zinc-200 disabled:opacity-20" title="Move down">&#9660;</button>
+                                        className="w-7 h-7 flex items-center justify-center text-zinc-500 hover:text-zinc-200 disabled:opacity-20" title="Move down">&#9660;</button>
                                     <button onClick={() => handleRemove(entry.movieId)}
-                                        className="w-6 h-6 flex items-center justify-center text-zinc-500 hover:text-red-400 ml-1" title="Remove">&#10005;</button>
+                                        className="w-7 h-7 flex items-center justify-center text-zinc-500 hover:text-red-400 ml-1" title="Remove">&#10005;</button>
                                 </div>
                             </div>
                         );

@@ -1,42 +1,24 @@
 import { useState } from "react";
-import { Link, useNavigate }  from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
-
 import useAuthStore from "../store/authStore";
 
 function LoginPage() {
-    const navigate=useNavigate();
-
+    const navigate = useNavigate();
     const [email, setEmail] = useState("");
-
     const [password, setPassword] = useState("");
-
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
-
     const login = useAuthStore((state) => state.login);
 
     async function handleLogin(e) {
-
         e.preventDefault();
         setError(null);
         setLoading(true);
-
         try {
-
-            const response = await api.post("/auth/login", {
-                email,
-                password
-            });
-
-            login(
-                response.data.user,
-                response.data.token
-            );
-
+            const response = await api.post("/auth/login", { email, password });
+            login(response.data.user, response.data.token);
             navigate("/");
-
         } catch (err) {
             setError(err.response?.data?.message || "Login failed");
         } finally {
@@ -45,38 +27,24 @@ function LoginPage() {
     }
 
     return (
-
-        <div className="min-h-screen flex items-center justify-center text-white">
-
-            <form
-                onSubmit={handleLogin}
-                className="flex flex-col gap-4 w-80"
-            >
-
-                <h1 className="text-3xl font-bold mb-4">
-                    Login
-                </h1>
-
+        <div className="min-h-screen flex items-center justify-center text-white px-4">
+            <form onSubmit={handleLogin} className="flex flex-col gap-4 w-full max-w-sm">
+                <h1 className="text-2xl sm:text-3xl font-bold mb-4">Login</h1>
                 <input
                     type="email"
                     placeholder="Email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="p-3 rounded bg-zinc-900"
+                    className="p-3 rounded bg-zinc-900 text-sm sm:text-base"
                 />
-
                 <input
                     type="password"
                     placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="p-3 rounded bg-zinc-900"
+                    className="p-3 rounded bg-zinc-900 text-sm sm:text-base"
                 />
-
-                {error && (
-                    <p className="text-red-400 text-sm text-center">{error}</p>
-                )}
-
+                {error && <p className="text-red-400 text-sm text-center">{error}</p>}
                 <button
                     type="submit"
                     disabled={loading}
@@ -85,20 +53,10 @@ function LoginPage() {
                     {loading ? "Logging in..." : "Login"}
                 </button>
                 <p className="text-sm text-center">
-
                     Don't have an account?
-
-                    <Link
-                        to="/register"
-                        className="ml-1 text-green-400"
-                    >
-                        Register
-                    </Link>
-
+                    <Link to="/register" className="ml-1 text-green-400">Register</Link>
                 </p>
-
             </form>
-
         </div>
     );
 }

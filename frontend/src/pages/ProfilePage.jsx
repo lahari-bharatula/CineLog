@@ -14,11 +14,9 @@ function ProfilePage() {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-
     const [editingBio, setEditingBio] = useState(false);
     const [bioInput, setBioInput] = useState("");
     const [savingBio, setSavingBio] = useState(false);
-
     const [editingFavs, setEditingFavs] = useState(false);
     const [favSearch, setFavSearch] = useState("");
     const [favResults, setFavResults] = useState([]);
@@ -48,7 +46,6 @@ function ProfilePage() {
             setProfile((p) => ({ ...p, bio: bioInput || null }));
             setEditingBio(false);
         } catch {
-            /* ignore */
         } finally {
             setSavingBio(false);
         }
@@ -84,7 +81,6 @@ function ProfilePage() {
             setProfile((p) => ({ ...p, favorites: res.data }));
             setEditingFavs(false);
         } catch {
-            /* ignore */
         } finally {
             setSavingFavs(false);
         }
@@ -92,11 +88,11 @@ function ProfilePage() {
 
     if (loading) {
         return (
-            <div className="max-w-4xl mx-auto px-4 py-12">
+            <div className="max-w-4xl mx-auto px-4 py-8 sm:py-12">
                 <div className="animate-pulse space-y-6">
                     <div className="h-8 w-48 bg-zinc-800 rounded" />
                     <div className="h-4 w-72 bg-zinc-800 rounded" />
-                    <div className="grid grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         {[...Array(4)].map((_, i) => <div key={i} className="h-20 bg-zinc-800 rounded" />)}
                     </div>
                 </div>
@@ -105,22 +101,21 @@ function ProfilePage() {
     }
 
     if (error) {
-        return <div className="max-w-4xl mx-auto px-4 py-12 text-center text-red-400">{error}</div>;
+        return <div className="max-w-4xl mx-auto px-4 py-8 sm:py-12 text-center text-red-400">{error}</div>;
     }
 
     const { stats, ratingDistribution, recentMovies, favorites } = profile;
     const maxBar = Math.max(...Object.values(ratingDistribution), 1);
 
     return (
-        <div className="max-w-4xl mx-auto px-4 py-10 space-y-10">
+        <div className="max-w-4xl mx-auto px-4 py-8 sm:py-10 space-y-8 sm:space-y-10">
             {/* Header */}
             <div className="space-y-2">
-                <h1 className="text-3xl font-bold">{profile.username}</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold">{profile.username}</h1>
                 <p className="text-sm text-zinc-500">
                     Member since {new Date(profile.memberSince).toLocaleDateString("en-US", { year: "numeric", month: "long" })}
                 </p>
 
-                {/* Bio */}
                 {editingBio ? (
                     <div className="space-y-2 mt-2">
                         <textarea
@@ -155,16 +150,16 @@ function ProfilePage() {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 {[
                     { label: "Watched", value: stats.totalWatched },
                     { label: "Watchlist", value: stats.totalWatchlist },
                     { label: "Avg Rating", value: stats.averageRating ? `${stats.averageRating} ★` : "—" },
                     { label: "Ratings", value: stats.totalRatings },
                 ].map((s) => (
-                    <div key={s.label} className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 text-center">
-                        <p className="text-2xl font-bold text-green-400">{s.value}</p>
-                        <p className="text-xs text-zinc-500 mt-1">{s.label}</p>
+                    <div key={s.label} className="bg-zinc-900 border border-zinc-800 rounded-xl p-3 sm:p-4 text-center">
+                        <p className="text-xl sm:text-2xl font-bold text-green-400">{s.value}</p>
+                        <p className="text-[10px] sm:text-xs text-zinc-500 mt-1">{s.label}</p>
                     </div>
                 ))}
             </div>
@@ -172,25 +167,25 @@ function ProfilePage() {
             {/* Rating Distribution */}
             {stats.totalRatings > 0 && (
                 <div className="space-y-3">
-                    <h2 className="text-lg font-semibold">Rating Distribution</h2>
-                    <div className="flex items-end gap-1 h-28">
+                    <h2 className="text-base sm:text-lg font-semibold">Rating Distribution</h2>
+                    <div className="flex items-end gap-0.5 sm:gap-1 h-24 sm:h-28">
                         {Object.entries(ratingDistribution).map(([rating, count]) => (
                             <div key={rating} className="flex flex-col items-center flex-1">
                                 <div
                                     className="w-full bg-green-500/80 rounded-t"
                                     style={{ height: `${(count / maxBar) * 80}px`, minHeight: count > 0 ? "4px" : "0" }}
                                 />
-                                <span className="text-[10px] text-zinc-500 mt-1">{rating}</span>
+                                <span className="text-[9px] sm:text-[10px] text-zinc-500 mt-1">{rating}</span>
                             </div>
                         ))}
                     </div>
                 </div>
             )}
 
-            {/* Favorite Movies */}
+            {/* Favorites */}
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold">Favorite Movies</h2>
+                    <h2 className="text-base sm:text-lg font-semibold">Favorite Movies</h2>
                     {isOwner && !editingFavs && (
                         <button
                             onClick={() => { setPendingFavs(favorites.map((f) => ({ movieId: f.movieId, title: f.title, poster: f.poster }))); setEditingFavs(true); }}
@@ -203,13 +198,13 @@ function ProfilePage() {
 
                 {editingFavs ? (
                     <div className="space-y-3">
-                        <div className="flex gap-3 flex-wrap">
+                        <div className="flex gap-2 sm:gap-3 flex-wrap">
                             {pendingFavs.map((f) => (
                                 <div key={f.movieId} className="relative group">
                                     {f.poster ? (
-                                        <img src={`${TMDB_IMG}${f.poster}`} alt={f.title} className="w-20 h-28 object-cover rounded-lg" />
+                                        <img src={`${TMDB_IMG}${f.poster}`} alt={f.title} className="w-16 h-24 sm:w-20 sm:h-28 object-cover rounded-lg" />
                                     ) : (
-                                        <div className="w-20 h-28 bg-zinc-800 rounded-lg flex items-center justify-center text-xs text-zinc-500">{f.title}</div>
+                                        <div className="w-16 h-24 sm:w-20 sm:h-28 bg-zinc-800 rounded-lg flex items-center justify-center text-xs text-zinc-500">{f.title}</div>
                                     )}
                                     <button
                                         onClick={() => removePendingFav(f.movieId)}
@@ -220,12 +215,9 @@ function ProfilePage() {
                                 </div>
                             ))}
                             {pendingFavs.length < 4 && (
-                                <div className="w-20 h-28 border border-dashed border-zinc-700 rounded-lg flex items-center justify-center text-zinc-600 text-xs">
-                                    +
-                                </div>
+                                <div className="w-16 h-24 sm:w-20 sm:h-28 border border-dashed border-zinc-700 rounded-lg flex items-center justify-center text-zinc-600 text-xs">+</div>
                             )}
                         </div>
-
                         {pendingFavs.length < 4 && (
                             <div className="relative">
                                 <input
@@ -243,14 +235,13 @@ function ProfilePage() {
                                                 ) : (
                                                     <div className="w-8 h-12 bg-zinc-800 rounded" />
                                                 )}
-                                                <span>{m.title} {m.release_date && <span className="text-zinc-500">({m.release_date.slice(0, 4)})</span>}</span>
+                                                <span className="truncate">{m.title} {m.release_date && <span className="text-zinc-500">({m.release_date.slice(0, 4)})</span>}</span>
                                             </button>
                                         ))}
                                     </div>
                                 )}
                             </div>
                         )}
-
                         <div className="flex gap-2">
                             <button onClick={saveFavorites} disabled={savingFavs} className="px-4 py-1.5 bg-green-500 text-black text-sm rounded-lg font-medium hover:bg-green-400 transition disabled:opacity-50">
                                 {savingFavs ? "Saving..." : "Save"}
@@ -259,13 +250,13 @@ function ProfilePage() {
                         </div>
                     </div>
                 ) : favorites.length > 0 ? (
-                    <div className="flex gap-4">
+                    <div className="flex gap-3 sm:gap-4">
                         {favorites.map((f) => (
                             <Link key={f.movieId} to={`/movie/${f.movieId}`} className="group">
                                 {f.poster ? (
-                                    <img src={`${TMDB_IMG}${f.poster}`} alt={f.title} className="w-24 h-36 object-cover rounded-lg group-hover:ring-2 ring-green-400 transition" />
+                                    <img src={`${TMDB_IMG}${f.poster}`} alt={f.title} className="w-20 h-30 sm:w-24 sm:h-36 object-cover rounded-lg group-hover:ring-2 ring-green-400 transition" />
                                 ) : (
-                                    <div className="w-24 h-36 bg-zinc-800 rounded-lg flex items-center justify-center text-xs text-zinc-500 group-hover:ring-2 ring-green-400 transition">{f.title}</div>
+                                    <div className="w-20 h-30 sm:w-24 sm:h-36 bg-zinc-800 rounded-lg flex items-center justify-center text-xs text-zinc-500 group-hover:ring-2 ring-green-400 transition">{f.title}</div>
                                 )}
                             </Link>
                         ))}
@@ -275,14 +266,14 @@ function ProfilePage() {
                 )}
             </div>
 
-            {/* Recent Movies */}
+            {/* Recent */}
             {recentMovies.length > 0 && (
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-semibold">Recently Watched</h2>
+                        <h2 className="text-base sm:text-lg font-semibold">Recently Watched</h2>
                         {isOwner && <Link to="/diary" className="text-xs text-green-400 hover:underline">View diary</Link>}
                     </div>
-                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3">
                         {recentMovies.map((m) => (
                             <Link key={m.movieId} to={`/movie/${m.movieId}`} className="group space-y-1">
                                 {m.poster ? (
@@ -292,7 +283,7 @@ function ProfilePage() {
                                 )}
                                 {m.rating && (
                                     <div className="flex justify-center">
-                                        <StarRating rating={m.rating} readOnly size={12} />
+                                        <StarRating rating={m.rating} readOnly size="sm" />
                                     </div>
                                 )}
                                 {m.watchedAt && (

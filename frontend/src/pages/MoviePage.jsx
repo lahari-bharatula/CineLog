@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import tmdb from "../services/tmdb";
 import api from "../services/api";
 import useAuthStore from "../store/authStore";
+import useMovieStatusStore from "../store/movieStatusStore";
 import StarRating from "../components/StarRating";
 
 function formatRuntime(minutes) {
@@ -15,6 +16,7 @@ function formatRuntime(minutes) {
 function MoviePage() {
     const { id } = useParams();
     const { user } = useAuthStore();
+    const setMovieStatus = useMovieStatusStore((s) => s.setMovieStatus);
 
     const [movie, setMovie] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -75,23 +77,21 @@ function MoviePage() {
             setUserMovie(null);
             return;
         }
-
         async function fetchUserMovie() {
             try {
                 const [watchlistRes, watchedRes] = await Promise.all([
                     api.get("/movies/watchlist"),
-                    api.get("/movies/watched")
+                    api.get("/movies/watched"),
                 ]);
                 const movieId = parseInt(id);
                 const found =
-                    watchedRes.data.find(m => m.movieId === movieId) ||
-                    watchlistRes.data.find(m => m.movieId === movieId);
+                    watchedRes.data.find((m) => m.movieId === movieId) ||
+                    watchlistRes.data.find((m) => m.movieId === movieId);
                 setUserMovie(found || null);
-            } catch (err) {
-                // Non-critical — user just won't see their status
+            } catch {
+                // Non-critical
             }
         }
-
         fetchUserMovie();
     }, [id, user]);
 
@@ -99,11 +99,9 @@ function MoviePage() {
         setRatingError(null);
         setRatingLoading(true);
         try {
-            const res = await api.patch(
-                `/movies/${id}/rating`,
-                { rating: newRating }
-            );
+            const res = await api.patch(`/movies/${id}/rating`, { rating: newRating });
             setUserMovie(res.data);
+            setMovieStatus(parseInt(id), { status: "WATCHED", rating: res.data.rating, watchedAt: res.data.watchedAt });
         } catch (err) {
             setRatingError(err.response?.data?.message || "Failed to save rating");
         } finally {
@@ -118,12 +116,12 @@ function MoviePage() {
             await api.post("/movies/watchlist", {
                 movieId: movie.id,
                 title: movie.title,
-                poster: movie.poster_path
+                poster: movie.poster_path,
             });
-            setUserMovie(prev => prev
-                ? { ...prev, status: "WATCHLIST" }
-                : { movieId: movie.id, status: "WATCHLIST", rating: null }
+            setUserMovie((prev) =>
+                prev ? { ...prev, status: "WATCHLIST" } : { movieId: movie.id, status: "WATCHLIST", rating: null }
             );
+            setMovieStatus(movie.id, { status: "WATCHLIST", rating: null, watchedAt: null });
         } catch (err) {
             setActionError(err.response?.data?.message || "Failed to add to watchlist");
             setTimeout(() => setActionError(null), 3000);
@@ -139,9 +137,10 @@ function MoviePage() {
             const res = await api.post("/movies/watched", {
                 movieId: movie.id,
                 title: movie.title,
-                poster: movie.poster_path
+                poster: movie.poster_path,
             });
             setUserMovie(res.data);
+            setMovieStatus(movie.id, { status: "WATCHED", rating: res.data.rating, watchedAt: res.data.watchedAt });
         } catch (err) {
             setActionError(err.response?.data?.message || "Failed to mark as watched");
             setTimeout(() => setActionError(null), 3000);
@@ -180,11 +179,9 @@ function MoviePage() {
     async function handleDateChange(dateStr) {
         setDateLoading(true);
         try {
-            const res = await api.patch(
-                `/movies/${id}/watched-date`,
-                { watchedAt: new Date(dateStr).toISOString() }
-            );
+            const res = await api.patch(`/movies/${id}/watched-date`, { watchedAt: new Date(dateStr).toISOString() });
             setUserMovie(res.data);
+            setMovieStatus(parseInt(id), { status: "WATCHED", rating: res.data.rating, watchedAt: res.data.watchedAt });
             setEditingDate(false);
         } catch {
             // silent
@@ -195,11 +192,7 @@ function MoviePage() {
 
     function formatWatchedDate(dateStr) {
         if (!dateStr) return null;
-        return new Date(dateStr).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-        });
+        return new Date(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
     }
 
     async function handleSaveReview() {
@@ -238,16 +231,15 @@ function MoviePage() {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    // Loading skeleton
     if (loading) {
         return (
             <div className="text-white">
-                <div className="h-[450px] bg-zinc-900 animate-pulse" />
-                <div className="max-w-6xl mx-auto px-8 -mt-32">
-                    <div className="flex gap-8">
-                        <div className="w-64 h-96 bg-zinc-800 rounded-xl animate-pulse shrink-0" />
-                        <div className="pt-36 flex-1 space-y-4">
-                            <div className="h-10 w-80 bg-zinc-800 rounded animate-pulse" />
+                <div className="h-48 sm:h-[450px] bg-zinc-900 animate-pulse" />
+                <div className="max-w-6xl mx-auto px-4 sm:px-8 -mt-16 sm:-mt-32">
+                    <div className="flex flex-col sm:flex-row gap-6 sm:gap-8">
+                        <div className="hidden sm:block w-48 md:w-64 h-72 md:h-96 bg-zinc-800 rounded-xl animate-pulse shrink-0" />
+                        <div className="pt-4 sm:pt-36 flex-1 space-y-4">
+                            <div className="h-8 sm:h-10 w-60 sm:w-80 bg-zinc-800 rounded animate-pulse" />
                             <div className="h-5 w-48 bg-zinc-800 rounded animate-pulse" />
                             <div className="h-20 w-full bg-zinc-800 rounded animate-pulse" />
                         </div>
@@ -259,7 +251,7 @@ function MoviePage() {
 
     if (error || !movie) {
         return (
-            <div className="text-white p-10 text-center">
+            <div className="text-white p-6 sm:p-10 text-center">
                 <p className="text-red-400 text-lg mb-4">{error || "Movie not found"}</p>
                 {error && (
                     <button
@@ -273,16 +265,12 @@ function MoviePage() {
         );
     }
 
-    const backdropUrl = movie.backdrop_path
-        ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
-        : null;
-    const posterUrl = movie.poster_path
-        ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-        : null;
+    const backdropUrl = movie.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : null;
+    const posterUrl = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : null;
     const year = movie.release_date?.split("-")[0];
     const runtime = formatRuntime(movie.runtime);
-    const genres = movie.genres?.map(g => g.name) || [];
-    const director = movie.credits?.crew?.find(p => p.job === "Director");
+    const genres = movie.genres?.map((g) => g.name) || [];
+    const director = movie.credits?.crew?.find((p) => p.job === "Director");
     const cast = movie.credits?.cast?.slice(0, 10) || [];
     const isWatched = userMovie?.status === "WATCHED";
     const isWatchlist = userMovie?.status === "WATCHLIST";
@@ -290,14 +278,10 @@ function MoviePage() {
 
     return (
         <div className="text-white pb-16">
-            {/* Backdrop hero */}
-            <div className="relative h-[450px] overflow-hidden">
+            {/* Backdrop */}
+            <div className="relative h-48 sm:h-72 md:h-[450px] overflow-hidden">
                 {backdropUrl ? (
-                    <img
-                        src={backdropUrl}
-                        alt=""
-                        className="w-full h-full object-cover object-top"
-                    />
+                    <img src={backdropUrl} alt="" className="w-full h-full object-cover object-top" />
                 ) : (
                     <div className="w-full h-full bg-zinc-900" />
                 )}
@@ -305,37 +289,29 @@ function MoviePage() {
             </div>
 
             {/* Main content */}
-            <div className="max-w-6xl mx-auto px-8 -mt-56 relative z-10">
-                <div className="flex gap-8 items-start">
+            <div className="max-w-6xl mx-auto px-4 sm:px-8 -mt-24 sm:-mt-40 md:-mt-56 relative z-10">
+                <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 items-start">
                     {/* Poster */}
                     <div className="shrink-0 hidden sm:block">
                         {posterUrl ? (
-                            <img
-                                src={posterUrl}
-                                alt={movie.title}
-                                className="w-64 rounded-xl shadow-2xl shadow-black/50"
-                            />
+                            <img src={posterUrl} alt={movie.title} className="w-40 md:w-64 rounded-xl shadow-2xl shadow-black/50" />
                         ) : (
-                            <div className="w-64 h-96 bg-zinc-800 rounded-xl flex items-center justify-center text-zinc-600">
+                            <div className="w-40 md:w-64 h-60 md:h-96 bg-zinc-800 rounded-xl flex items-center justify-center text-zinc-600">
                                 No Poster
                             </div>
                         )}
                     </div>
 
                     {/* Info */}
-                    <div className="pt-24 sm:pt-32 flex-1 min-w-0">
-                        <h1 className="text-4xl sm:text-5xl font-bold leading-tight">
-                            {movie.title}
-                        </h1>
+                    <div className="pt-4 sm:pt-20 md:pt-32 flex-1 min-w-0">
+                        <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold leading-tight">{movie.title}</h1>
 
                         {movie.original_title && movie.original_title !== movie.title && (
-                            <p className="mt-1 text-zinc-400 text-lg italic">
-                                {movie.original_title}
-                            </p>
+                            <p className="mt-1 text-zinc-400 text-sm sm:text-lg italic">{movie.original_title}</p>
                         )}
 
-                        {/* Meta row */}
-                        <div className="flex flex-wrap items-center gap-3 mt-4 text-sm text-zinc-400">
+                        {/* Meta */}
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3 sm:mt-4 text-xs sm:text-sm text-zinc-400">
                             {year && <span>{year}</span>}
                             {runtime && (
                                 <>
@@ -346,17 +322,14 @@ function MoviePage() {
                             {movie.vote_average > 0 && (
                                 <>
                                     <span className="text-zinc-600">·</span>
-                                    <span className="text-yellow-400">
-                                        ★ {movie.vote_average.toFixed(1)}
-                                    </span>
+                                    <span className="text-yellow-400">★ {movie.vote_average.toFixed(1)}</span>
                                 </>
                             )}
                             {director && (
                                 <>
                                     <span className="text-zinc-600">·</span>
                                     <span>
-                                        Directed by{" "}
-                                        <span className="text-zinc-200">{director.name}</span>
+                                        Directed by <span className="text-zinc-200">{director.name}</span>
                                     </span>
                                 </>
                             )}
@@ -364,12 +337,9 @@ function MoviePage() {
 
                         {/* Genres */}
                         {genres.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mt-4">
-                                {genres.map(genre => (
-                                    <span
-                                        key={genre}
-                                        className="px-3 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700"
-                                    >
+                            <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3 sm:mt-4">
+                                {genres.map((genre) => (
+                                    <span key={genre} className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
                                         {genre}
                                     </span>
                                 ))}
@@ -378,51 +348,41 @@ function MoviePage() {
 
                         {/* Overview */}
                         {movie.overview && (
-                            <p className="mt-6 text-zinc-300 leading-relaxed max-w-3xl">
-                                {movie.overview}
-                            </p>
+                            <p className="mt-4 sm:mt-6 text-zinc-300 leading-relaxed max-w-3xl text-sm sm:text-base">{movie.overview}</p>
                         )}
 
-                        {/* Action buttons + rating */}
+                        {/* Actions + rating */}
                         {user && (
-                            <div className="mt-8 flex flex-wrap items-start gap-6">
-                                {actionError && (
-                                    <p className="text-xs text-red-400 w-full">{actionError}</p>
-                                )}
-                                {/* Action buttons */}
-                                <div className="flex gap-3">
+                            <div className="mt-6 sm:mt-8 space-y-4">
+                                {actionError && <p className="text-xs text-red-400">{actionError}</p>}
+
+                                <div className="flex flex-wrap gap-2 sm:gap-3">
                                     <button
                                         onClick={handleAddToWatchlist}
                                         disabled={isWatchlist || actionLoading}
-                                        className={`
-                                            px-5 py-2.5 rounded-lg text-sm font-semibold transition-all
-                                            ${isWatchlist
+                                        className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                                            isWatchlist
                                                 ? "bg-green-500 text-black cursor-not-allowed"
                                                 : "bg-zinc-800 border border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400"
-                                            }
-                                        `}
+                                        }`}
                                     >
-                                        {isWatchlist ? "✓ In Watchlist" : "+ Watchlist"}
+                                        {isWatchlist ? "In Watchlist" : "+ Watchlist"}
                                     </button>
-
                                     <button
                                         onClick={handleMarkWatched}
                                         disabled={isWatched || actionLoading}
-                                        className={`
-                                            px-5 py-2.5 rounded-lg text-sm font-semibold transition-all
-                                            ${isWatched
+                                        className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                                            isWatched
                                                 ? "bg-green-500 text-black cursor-not-allowed"
                                                 : "bg-zinc-800 border border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400"
-                                            }
-                                        `}
+                                        }`}
                                     >
-                                        {isWatched ? "✓ Watched" : "Watched"}
+                                        {isWatched ? "Watched" : "Watched"}
                                     </button>
-
                                     <div className="relative" ref={listPickerRef}>
                                         <button
                                             onClick={toggleListPicker}
-                                            className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-zinc-800 border border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400 transition-all"
+                                            className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-zinc-800 border border-zinc-700 text-zinc-300 hover:border-green-500 hover:text-green-400 transition-all"
                                         >
                                             + List
                                         </button>
@@ -452,79 +412,54 @@ function MoviePage() {
                                 <div>
                                     {isWatched ? (
                                         <div>
-                                            <p className="text-xs text-zinc-500 uppercase tracking-wide mb-1">
-                                                Your Rating
-                                            </p>
-                                            <StarRating
-                                                rating={userMovie.rating}
-                                                onChange={handleRatingChange}
-                                                size="lg"
-                                            />
-                                            {ratingLoading && (
-                                                <p className="text-xs text-zinc-500 mt-1">Saving...</p>
-                                            )}
-                                            {ratingError && (
-                                                <p className="text-xs text-red-400 mt-1">{ratingError}</p>
-                                            )}
+                                            <p className="text-xs text-zinc-500 uppercase tracking-wide mb-1">Your Rating</p>
+                                            <StarRating rating={userMovie.rating} onChange={handleRatingChange} size="lg" />
+                                            {ratingLoading && <p className="text-xs text-zinc-500 mt-1">Saving...</p>}
+                                            {ratingError && <p className="text-xs text-red-400 mt-1">{ratingError}</p>}
                                             {userMovie.rating !== null && userMovie.rating !== undefined && (
-                                                <button
-                                                    onClick={() => handleRatingChange(null)}
-                                                    className="text-xs text-zinc-500 hover:text-zinc-300 mt-1 transition"
-                                                >
+                                                <button onClick={() => handleRatingChange(null)} className="text-xs text-zinc-500 hover:text-zinc-300 mt-1 transition">
                                                     Remove rating
                                                 </button>
                                             )}
                                         </div>
                                     ) : (
                                         <p className="text-xs text-zinc-500 pt-2">
-                                            {isInLibrary
-                                                ? "Mark as watched to rate"
-                                                : "Add to watched to rate"
-                                            }
+                                            {isInLibrary ? "Mark as watched to rate" : "Add to watched to rate"}
                                         </p>
                                     )}
 
-                                {/* Watched date */}
-                                {isWatched && (
-                                    <div className="mt-2">
-                                        {editingDate ? (
-                                            <div className="flex items-center gap-2">
-                                                <input
-                                                    type="date"
-                                                    defaultValue={toInputDate(userMovie.watchedAt)}
-                                                    max={toInputDate(new Date().toISOString())}
-                                                    onChange={(e) => {
-                                                        if (e.target.value) handleDateChange(e.target.value);
-                                                    }}
-                                                    className="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-sm text-zinc-200 focus:outline-none focus:border-green-400"
-                                                />
-                                                {dateLoading && <span className="text-xs text-zinc-500">Saving...</span>}
-                                                <button onClick={() => setEditingDate(false)} className="text-xs text-zinc-500 hover:text-zinc-300">Cancel</button>
-                                            </div>
-                                        ) : (
-                                            <button
-                                                onClick={() => setEditingDate(true)}
-                                                className="text-xs text-zinc-500 hover:text-zinc-300 transition"
-                                            >
-                                                {userMovie.watchedAt
-                                                    ? `Watched ${formatWatchedDate(userMovie.watchedAt)}`
-                                                    : "Add watched date"
-                                                }
-                                            </button>
-                                        )}
-                                    </div>
-                                )}
+                                    {isWatched && (
+                                        <div className="mt-2">
+                                            {editingDate ? (
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <input
+                                                        type="date"
+                                                        defaultValue={toInputDate(userMovie.watchedAt)}
+                                                        max={toInputDate(new Date().toISOString())}
+                                                        onChange={(e) => { if (e.target.value) handleDateChange(e.target.value); }}
+                                                        className="bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-sm text-zinc-200 focus:outline-none focus:border-green-400"
+                                                    />
+                                                    {dateLoading && <span className="text-xs text-zinc-500">Saving...</span>}
+                                                    <button onClick={() => setEditingDate(false)} className="text-xs text-zinc-500 hover:text-zinc-300">Cancel</button>
+                                                </div>
+                                            ) : (
+                                                <button onClick={() => setEditingDate(true)} className="text-xs text-zinc-500 hover:text-zinc-300 transition">
+                                                    {userMovie.watchedAt ? `Watched ${formatWatchedDate(userMovie.watchedAt)}` : "Add watched date"}
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         )}
                     </div>
                 </div>
 
-                {/* Review section */}
+                {/* Review */}
                 {user && isWatched && (
-                    <section className="mt-10">
+                    <section className="mt-8 sm:mt-10">
                         <div className="flex items-center justify-between mb-3">
-                            <h2 className="text-xl font-bold">Your Review</h2>
+                            <h2 className="text-lg sm:text-xl font-bold">Your Review</h2>
                             {!editingReview && userMovie.review && (
                                 <div className="flex gap-3">
                                     <button
@@ -555,7 +490,7 @@ function MoviePage() {
                                     placeholder="What did you think of this movie?"
                                     className="w-full max-w-3xl bg-zinc-900 border border-zinc-700 rounded-lg p-3 text-sm text-zinc-200 focus:outline-none focus:border-green-400 resize-none"
                                 />
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-3 flex-wrap">
                                     <span className="text-xs text-zinc-600">{reviewInput.trim().length}/2000</span>
                                     <button
                                         onClick={handleSaveReview}
@@ -564,7 +499,9 @@ function MoviePage() {
                                     >
                                         {reviewLoading ? "Saving..." : "Save"}
                                     </button>
-                                    <button onClick={() => { setEditingReview(false); setReviewError(null); }} className="px-4 py-1.5 border border-zinc-700 text-sm rounded-lg hover:bg-zinc-800 transition">Cancel</button>
+                                    <button onClick={() => { setEditingReview(false); setReviewError(null); }} className="px-4 py-1.5 border border-zinc-700 text-sm rounded-lg hover:bg-zinc-800 transition">
+                                        Cancel
+                                    </button>
                                 </div>
                                 {reviewError && <p className="text-xs text-red-400">{reviewError}</p>}
                             </div>
@@ -581,33 +518,26 @@ function MoviePage() {
                     </section>
                 )}
 
-                {/* Cast section */}
+                {/* Cast */}
                 {cast.length > 0 && (
-                    <section className="mt-14">
-                        <h2 className="text-xl font-bold mb-6">Cast</h2>
-                        <div className="flex gap-4 overflow-x-auto pb-4">
-                            {cast.map(person => (
-                                <div
-                                    key={person.credit_id}
-                                    className="shrink-0 w-28 text-center"
-                                >
+                    <section className="mt-10 sm:mt-14">
+                        <h2 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6">Cast</h2>
+                        <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-4">
+                            {cast.map((person) => (
+                                <div key={person.credit_id} className="shrink-0 w-20 sm:w-28 text-center">
                                     {person.profile_path ? (
                                         <img
                                             src={`https://image.tmdb.org/t/p/w185${person.profile_path}`}
                                             alt={person.name}
-                                            className="w-28 h-28 rounded-full object-cover mx-auto"
+                                            className="w-20 h-20 sm:w-28 sm:h-28 rounded-full object-cover mx-auto"
                                         />
                                     ) : (
-                                        <div className="w-28 h-28 rounded-full bg-zinc-800 mx-auto flex items-center justify-center text-zinc-600 text-2xl">
+                                        <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-zinc-800 mx-auto flex items-center justify-center text-zinc-600 text-xl sm:text-2xl">
                                             {person.name.charAt(0)}
                                         </div>
                                     )}
-                                    <p className="mt-2 text-sm font-medium truncate">
-                                        {person.name}
-                                    </p>
-                                    <p className="text-xs text-zinc-500 truncate">
-                                        {person.character}
-                                    </p>
+                                    <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm font-medium truncate">{person.name}</p>
+                                    <p className="text-[10px] sm:text-xs text-zinc-500 truncate">{person.character}</p>
                                 </div>
                             ))}
                         </div>

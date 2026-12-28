@@ -6,16 +6,13 @@ function ListsPage() {
     const [lists, setLists] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-
     const [creating, setCreating] = useState(false);
     const [nameInput, setNameInput] = useState("");
     const [descInput, setDescInput] = useState("");
     const [saving, setSaving] = useState(false);
-
     const [editingId, setEditingId] = useState(null);
     const [editName, setEditName] = useState("");
     const [editDesc, setEditDesc] = useState("");
-
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
     async function fetchLists() {
@@ -70,7 +67,7 @@ function ListsPage() {
 
     if (loading) {
         return (
-            <div className="max-w-4xl mx-auto px-4 py-10">
+            <div className="max-w-4xl mx-auto px-4 py-8 sm:py-10">
                 <div className="animate-pulse space-y-4">
                     {[...Array(3)].map((_, i) => <div key={i} className="h-24 bg-zinc-800 rounded-xl" />)}
                 </div>
@@ -78,14 +75,14 @@ function ListsPage() {
         );
     }
 
-    if (error) return <div className="max-w-4xl mx-auto px-4 py-10 text-red-400">{error}</div>;
+    if (error) return <div className="max-w-4xl mx-auto px-4 py-8 sm:py-10 text-red-400">{error}</div>;
 
     return (
-        <div className="max-w-4xl mx-auto px-4 py-10">
+        <div className="max-w-4xl mx-auto px-4 py-8 sm:py-10">
             <div className="flex items-center justify-between mb-6">
-                <h1 className="text-3xl font-bold">Your Lists</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold">Your Lists</h1>
                 {!creating && (
-                    <button onClick={() => setCreating(true)} className="px-4 py-2 bg-green-500 text-black text-sm rounded-lg font-medium hover:bg-green-400 transition">
+                    <button onClick={() => setCreating(true)} className="px-3 sm:px-4 py-2 bg-green-500 text-black text-xs sm:text-sm rounded-lg font-medium hover:bg-green-400 transition">
                         + New List
                     </button>
                 )}
@@ -126,7 +123,7 @@ function ListsPage() {
                 </div>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                 {lists.map((list) => (
                     <div key={list.id} className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
                         {editingId === list.id ? (
@@ -143,7 +140,7 @@ function ListsPage() {
                         ) : (
                             <>
                                 <Link to={`/lists/${list.id}`} className="block group">
-                                    <h3 className="font-semibold text-lg group-hover:text-green-400 transition">{list.name}</h3>
+                                    <h3 className="font-semibold text-base sm:text-lg group-hover:text-green-400 transition">{list.name}</h3>
                                     {list.description && <p className="text-sm text-zinc-500 mt-1 line-clamp-2">{list.description}</p>}
                                     <p className="text-xs text-zinc-600 mt-2">{list._count.movies} {list._count.movies === 1 ? "movie" : "movies"}</p>
                                 </Link>
