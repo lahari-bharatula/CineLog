@@ -10,10 +10,14 @@ function RegisterPage() {
     const [email, setEmail] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     async function handleRegister(e) {
 
         e.preventDefault();
+        setError(null);
+        setLoading(true);
 
         try {
 
@@ -23,18 +27,12 @@ function RegisterPage() {
                 password
             });
 
-            alert("Account created successfully!");
-
             navigate("/login");
 
-        } catch (error) {
-
-            console.log(error);
-
-            alert(
-                error.response?.data?.message ||
-                "Registration failed"
-            );
+        } catch (err) {
+            setError(err.response?.data?.message || "Registration failed");
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -81,12 +79,16 @@ function RegisterPage() {
                     className="p-3 rounded bg-zinc-900"
                 />
 
+                {error && (
+                    <p className="text-red-400 text-sm text-center">{error}</p>
+                )}
+
                 <button
                     type="submit"
-                    className="cursor-pointer bg-green-500 text-black py-3 rounded font-semibold"
-                    
+                    disabled={loading}
+                    className="cursor-pointer bg-green-500 text-black py-3 rounded font-semibold disabled:opacity-50"
                 >
-                    Register
+                    {loading ? "Creating account..." : "Register"}
                 </button>
 
                 <p className="text-sm text-center">

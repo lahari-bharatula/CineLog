@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
 import useAuthStore from "../store/authStore";
@@ -6,6 +7,7 @@ import StarRating from "./StarRating";
 function MovieCard({ movie, onStatusChange, status, rating, watchedAt }) {
     const imageUrl = `https://image.tmdb.org/t/p/w500/${movie.poster_path}`;
     const { user } = useAuthStore();
+    const [feedback, setFeedback] = useState(null);
 
     async function addToWatchlist() {
         try {
@@ -14,10 +16,12 @@ function MovieCard({ movie, onStatusChange, status, rating, watchedAt }) {
                 title: movie.title,
                 poster: movie.poster_path
             });
-            alert("Added to watchlist!");
+            setFeedback({ type: "success", text: "Added!" });
+            setTimeout(() => setFeedback(null), 2000);
             onStatusChange?.();
         } catch (error) {
-            alert(error.response?.data?.message);
+            setFeedback({ type: "error", text: error.response?.data?.message || "Failed" });
+            setTimeout(() => setFeedback(null), 3000);
         }
     }
 
@@ -30,7 +34,8 @@ function MovieCard({ movie, onStatusChange, status, rating, watchedAt }) {
             });
             onStatusChange?.();
         } catch (error) {
-            alert(error.response?.data?.message);
+            setFeedback({ type: "error", text: error.response?.data?.message || "Failed" });
+            setTimeout(() => setFeedback(null), 3000);
         }
     }
 
@@ -62,6 +67,12 @@ function MovieCard({ movie, onStatusChange, status, rating, watchedAt }) {
                         </p>
                     )}
                 </div>
+            )}
+
+            {feedback && (
+                <p className={`text-xs mt-1 ${feedback.type === "error" ? "text-red-400" : "text-green-400"}`}>
+                    {feedback.text}
+                </p>
             )}
 
             {user && (

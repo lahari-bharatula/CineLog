@@ -1,111 +1,248 @@
 # CineLog
 
-A full-stack movie tracking and discovery platform inspired by Letterboxd.
-
-Users can search for movies, maintain personalized watchlists, track watched films, and manage their movie history through a modern React-based interface.
+A full-stack movie tracking and social platform inspired by Letterboxd. Track what you watch, rate and review films, build custom lists, and maintain a personal movie diary.
 
 ## Features
 
-* User registration and login using JWT authentication
-* Secure password hashing with bcrypt
-* Search and discover movies using the TMDB API
-* View detailed movie information
-* Add movies to a personal watchlist
-* Mark movies as watched
-* Move movies between Watchlist and Watched states
-* Protected backend routes using authentication middleware
-* Persistent login using Zustand and local storage
-## Home page
-<img width="1309" height="1103" alt="image" src="https://github.com/user-attachments/assets/de20a4c2-2490-43e9-9601-e1da63f178f8" />
-
+- **Authentication** — Register, login, JWT-based sessions
+- **Movie Discovery** — Trending, popular, top-rated, and search via TMDB
+- **Watchlist & Watched** — Track movies you want to see and have seen
+- **Half-Star Ratings** — Rate films from 0.5 to 5 stars in half-star increments
+- **Watched Dates** — Record when you watched each film
+- **Movie Diary** — Chronological log with year/month filters and pagination
+- **Reviews** — Write, edit, and delete text reviews for watched films
+- **User Profiles** — Bio, stats, rating distribution, favorite movies
+- **Custom Lists** — Create up to 50 lists, add/remove/reorder movies
+- **Security** — Helmet headers, rate limiting, input validation, CORS
 
 ## Tech Stack
 
-### Frontend
-
-* React
-* Vite
-* React Router
-* Zustand
-* Tailwind CSS
-* Axios
-
-### Backend
-
-* Node.js
-* Express.js
-* JWT Authentication
-* bcrypt
-
-### Database
-
-* PostgreSQL (Neon)
-* Prisma ORM
-
-### External APIs
-
-* TMDB API
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 19, Vite 8, Tailwind CSS 4, Zustand 5, React Router 7 |
+| Backend | Node.js, Express 5 |
+| Database | PostgreSQL (Supabase), Prisma 6 |
+| Auth | JWT + bcrypt |
+| External API | TMDB API v3 (server-side proxy) |
+| Testing | Vitest, Supertest, React Testing Library |
 
 ## Architecture
 
-Frontend (React)
-->
-Backend API (Express)
-->
-Prisma ORM
-->
-PostgreSQL Database (Neon)
+```
+Frontend (React SPA)
+  → Axios → Backend API (Express)
+                → Prisma ORM → PostgreSQL
+                → TMDB API (server-side only)
+```
 
-## Database Design
+All TMDB requests are proxied through the backend — the API token never reaches the client.
 
-The application uses a status-based movie tracking model:
+## Local Setup
 
-* WATCHLIST
-* WATCHED
+### Prerequisites
 
-Instead of maintaining separate tables, movie states are stored in a single UserMovie model, making state transitions simple and scalable.
+- Node.js 18+
+- PostgreSQL database (or Supabase/Neon hosted)
+- TMDB API access token ([themoviedb.org](https://www.themoviedb.org/settings/api))
+
+### Backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+# Edit .env with your database URL, JWT secret, and TMDB token
+npx prisma generate
+npx prisma db push
+npm run dev
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+# Edit .env with your API URL
+npm run dev
+```
+
+The app runs at `http://localhost:5173` with the API at `http://localhost:5000`.
+
+## Environment Variables
+
+### Backend (`backend/.env`)
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL connection string (pooled URL if using Neon pooler) |
+| `DIRECT_URL` | Direct (non-pooled) PostgreSQL connection string for migrations |
+| `JWT_SECRET` | Secret key for JWT signing (use a strong random value) |
+| `TMDB_ACCESS_TOKEN` | TMDB API v3 Bearer token |
+| `PORT` | Server port (default: 5000) |
+| `CORS_ORIGIN` | Allowed frontend origin (default: `http://localhost:5173`) |
+| `NODE_ENV` | `development` or `production` |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_API_URL` | Backend API base URL (e.g., `http://localhost:5000/api`) |
+
+## Database
+
+The schema uses Prisma with PostgreSQL. Models:
+
+- **User** — email, username, hashed password, bio
+- **UserMovie** — movieId, status (WATCHLIST/WATCHED), rating, watchedAt, review
+- **FavoriteMovie** — up to 4 pinned favorites per user
+- **UserList** / **ListMovie** — custom ordered movie lists
+
+### Migrations
+
+The project uses Prisma Migrate for version-controlled schema changes.
+
+**Development** — create and apply a new migration:
+
+```bash
+cd backend
+npx prisma migrate dev --name describe_your_change
+```
+
+**Production** — apply pending migrations (never creates or modifies migration files):
+
+```bash
+cd backend
+npm run migrate:deploy
+```
+
+**Baselining an existing database** — if the database already has tables from `db push` and no `_prisma_migrations` table, mark the initial migration as already applied:
+
+```bash
+cd backend
+npx prisma migrate resolve --applied 0_init
+```
+
+This tells Prisma "this migration is already reflected in the database" without running the SQL. After this, `prisma migrate deploy` will only run future migrations.
+
+**Important:**
+- Never run `prisma migrate dev` against production — it can reset data.
+- Never run `prisma db push` against production — it can drop columns.
+- Always review generated SQL in `prisma/migrations/` before deploying.
+- The `DIRECT_URL` env var must point to a non-pooled connection for migrations to work.
+
+## Running Tests
+
+### Backend (135 tests)
+
+```bash
+cd backend
+npm test
+```
+
+### Frontend (8 tests)
+
+```bash
+cd frontend
+npm test
+```
 
 ## API Endpoints
 
-### Authentication
+### Auth
+- `POST /api/auth/register` — Create account
+- `POST /api/auth/login` — Login, returns JWT
 
-POST /api/auth/register
+### Movies (authenticated)
+- `POST /api/movies/watchlist` — Add to watchlist
+- `POST /api/movies/watched` — Mark as watched
+- `GET /api/movies/watchlist` — Get watchlist
+- `GET /api/movies/watched` — Get watched movies
+- `GET /api/movies/diary` — Diary with pagination and filters
+- `PATCH /api/movies/:movieId/rating` — Set rating
+- `PATCH /api/movies/:movieId/watched-date` — Set watched date
+- `PUT /api/movies/:movieId/review` — Create/update review
+- `DELETE /api/movies/:movieId/review` — Delete review
+- `DELETE /api/movies/:movieId` — Remove movie
 
-POST /api/auth/login
+### Lists (authenticated)
+- `POST /api/lists` — Create list
+- `GET /api/lists` — Get user's lists
+- `GET /api/lists/:listId` — Get list details
+- `PATCH /api/lists/:listId` — Update list
+- `DELETE /api/lists/:listId` — Delete list
+- `POST /api/lists/:listId/movies` — Add movie to list
+- `DELETE /api/lists/:listId/movies/:movieId` — Remove movie
+- `PATCH /api/lists/:listId/reorder` — Reorder movies
 
-### Movies
+### Users
+- `GET /api/users/:username/profile` — Public profile
+- `PATCH /api/users/profile` — Update bio (authenticated)
+- `PUT /api/users/favorites` — Set favorites (authenticated)
 
-POST /api/movies/watchlist
+### TMDB (proxied)
+- `GET /api/tmdb/trending/movie/week`
+- `GET /api/tmdb/movie/popular`
+- `GET /api/tmdb/movie/top_rated`
+- `GET /api/tmdb/search/movie?query=...`
+- `GET /api/tmdb/movie/:id`
 
-POST /api/movies/watched
+### Health
+- `GET /api/health` — Returns `{ "status": "ok" }`
 
-GET /api/movies/watchlist
+## Production Deployment
 
-GET /api/movies/watched
+### 1. Database (Neon PostgreSQL)
 
-DELETE /api/movies/:movieId
+Baseline the existing database so Prisma Migrate recognizes it:
 
-## Future Enhancements
+```bash
+cd backend
+npx prisma migrate resolve --applied 0_init
+```
 
-* Movie ratings
-* Written reviews
-* Custom movie lists
-* User profiles
-* Follow other users
-* Activity feed
-* Recommendation engine
+For future schema changes, create migrations in development and deploy to production:
 
-## Learning Outcomes
+```bash
+npm run migrate:deploy
+```
 
-This project was built to gain hands-on experience with:
+### 2. Backend (Render, Railway, or any Node.js host)
 
-* Full-stack application development
-* React state management
-* Authentication and authorization
-* REST API design
-* PostgreSQL database design
-* Prisma ORM
-* Modern frontend-backend integration
+Set all required environment variables:
+
+| Variable | Value |
+|----------|-------|
+| `DATABASE_URL` | Your Neon PostgreSQL connection string |
+| `DIRECT_URL` | Direct (non-pooled) Neon connection string |
+| `JWT_SECRET` | A strong random secret (32+ characters) |
+| `TMDB_ACCESS_TOKEN` | Your TMDB API v3 Bearer token |
+| `CORS_ORIGIN` | Your frontend URL (e.g., `https://cinelog.netlify.app`) |
+| `NODE_ENV` | `production` |
+| `PORT` | Set by hosting platform, or `5000` |
+
+Build and start commands:
+
+```bash
+npm install
+npx prisma generate
+npm run migrate:deploy
+npm start
+```
+
+The server validates all required env vars at startup and exits if any is missing. It handles `SIGTERM`/`SIGINT` for graceful shutdown.
+
+### 3. Frontend (Netlify)
+
+A `netlify.toml` is included with build command and SPA routing fallback configured.
+
+Set the environment variable in Netlify:
+
+| Variable | Value |
+|----------|-------|
+| `VITE_API_URL` | Your backend URL + `/api` (e.g., `https://cinelog-api.onrender.com/api`) |
+
+The build command is `npm run build` and the publish directory is `dist`. All client-side routes are redirected to `index.html` via the `[[redirects]]` rule in `netlify.toml`.
 
 ## Author
 

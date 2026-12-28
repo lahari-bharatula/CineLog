@@ -11,6 +11,7 @@ import RegisterPage from "../pages/RegisterPage";
 import ProfilePage from "../pages/ProfilePage";
 import DiaryPage from "../pages/DiaryPage";
 import ListDetailPage from "../pages/ListDetailPage";
+import ProtectedRoute from "../components/ProtectedRoute";
 
 
 const router=createBrowserRouter([
@@ -24,15 +25,15 @@ const router=createBrowserRouter([
             },
             {
                 path: "watchlist",
-                element: <WatchListPage />,
+                element: <ProtectedRoute><WatchListPage /></ProtectedRoute>,
             },
             {
                 path:'/lists',
-                element: <ListsPage />,
+                element: <ProtectedRoute><ListsPage /></ProtectedRoute>,
             },
             {
                 path:'/watched',
-                element:<Watched />,
+                element: <ProtectedRoute><Watched /></ProtectedRoute>,
             },
             {
                 path:"movie/:id",
@@ -41,7 +42,6 @@ const router=createBrowserRouter([
             {
                 path:"/explore",
                 element: <ExplorePage />,
-
             },
             {
                 path: "login",
@@ -57,14 +57,14 @@ const router=createBrowserRouter([
             },
             {
                 path: "diary",
-                element: <DiaryPage />
+                element: <ProtectedRoute><DiaryPage /></ProtectedRoute>,
             },
             {
                 path: "lists/:listId",
-                element: <ListDetailPage />
+                element: <ProtectedRoute><ListDetailPage /></ProtectedRoute>,
             },
         ],
-    },   
+    },
 
 ]);
 

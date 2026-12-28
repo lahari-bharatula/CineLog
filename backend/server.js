@@ -11,6 +11,18 @@ for (const key of required) {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
+
+function shutdown(signal) {
+    console.log(`${signal} received, shutting down...`);
+    server.close(() => {
+        console.log("Server closed");
+        process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000);
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

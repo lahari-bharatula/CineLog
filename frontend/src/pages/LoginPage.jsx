@@ -12,11 +12,16 @@ function LoginPage() {
 
     const [password, setPassword] = useState("");
 
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(false);
+
     const login = useAuthStore((state) => state.login);
 
     async function handleLogin(e) {
 
         e.preventDefault();
+        setError(null);
+        setLoading(true);
 
         try {
 
@@ -32,11 +37,10 @@ function LoginPage() {
 
             navigate("/");
 
-        } catch (error) {
-
-            console.log(error);
-
-            alert("Login failed");
+        } catch (err) {
+            setError(err.response?.data?.message || "Login failed");
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -69,11 +73,16 @@ function LoginPage() {
                     className="p-3 rounded bg-zinc-900"
                 />
 
+                {error && (
+                    <p className="text-red-400 text-sm text-center">{error}</p>
+                )}
+
                 <button
                     type="submit"
-                    className="cursor-pointer bg-green-500 text-black py-3 rounded font-semibold"
+                    disabled={loading}
+                    className="cursor-pointer bg-green-500 text-black py-3 rounded font-semibold disabled:opacity-50"
                 >
-                    Login
+                    {loading ? "Logging in..." : "Login"}
                 </button>
                 <p className="text-sm text-center">
 
@@ -87,7 +96,6 @@ function LoginPage() {
                     </Link>
 
                 </p>
-                <p>forgot password?</p>
 
             </form>
 

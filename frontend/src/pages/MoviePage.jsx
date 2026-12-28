@@ -33,6 +33,7 @@ function MoviePage() {
     const [reviewLoading, setReviewLoading] = useState(false);
     const [reviewError, setReviewError] = useState(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
+    const [actionError, setActionError] = useState(null);
     const listPickerRef = useRef(null);
 
     useEffect(() => {
@@ -124,7 +125,8 @@ function MoviePage() {
                 : { movieId: movie.id, status: "WATCHLIST", rating: null }
             );
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to add to watchlist");
+            setActionError(err.response?.data?.message || "Failed to add to watchlist");
+            setTimeout(() => setActionError(null), 3000);
         } finally {
             setActionLoading(false);
         }
@@ -141,7 +143,8 @@ function MoviePage() {
             });
             setUserMovie(res.data);
         } catch (err) {
-            alert(err.response?.data?.message || "Failed to mark as watched");
+            setActionError(err.response?.data?.message || "Failed to mark as watched");
+            setTimeout(() => setActionError(null), 3000);
         } finally {
             setActionLoading(false);
         }
@@ -383,6 +386,9 @@ function MoviePage() {
                         {/* Action buttons + rating */}
                         {user && (
                             <div className="mt-8 flex flex-wrap items-start gap-6">
+                                {actionError && (
+                                    <p className="text-xs text-red-400 w-full">{actionError}</p>
+                                )}
                                 {/* Action buttons */}
                                 <div className="flex gap-3">
                                     <button
